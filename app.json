@@ -1,42 +1,75 @@
 {
   "expo": {
-    "name": "auto-alerts",
-    "slug": "auto-alerts",
+    "name": "Auto Alerts",
+    "slug": "autoalerts",
     "version": "1.0.0",
+    "description": "Alerte RCA și rovinietă pentru România. RCA and vignette expiry alerts for Romania.",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "autoalerts",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
+    "primaryColor": "#0F3D4C",
+    "platforms": ["ios", "android", "web"],
     "ios": {
-      "icon": "./assets/expo.icon"
+      "supportsTablet": true,
+      "bundleIdentifier": "ro.autoalerts.app",
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true,
+        "CFBundleLocalizations": ["en", "ro"]
+      }
     },
     "android": {
+      "package": "ro.autoalerts.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0F3D4C",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "category": ["BROWSABLE", "DEFAULT"],
+          "data": [{ "scheme": "autoalerts" }]
+        }
+      ]
     },
     "web": {
-      "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "bundler": "metro",
+      "output": "static",
+      "favicon": "./assets/images/favicon.png",
+      "name": "Auto Alerts",
+      "shortName": "Auto Alerts",
+      "description": "Alerte RCA și rovinietă. RCA and vignette expiry alerts."
     },
     "plugins": [
       "expo-router",
+      "expo-localization",
+      "expo-secure-store",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#F4F1EA",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Auto Alerts uses photos so you can attach a policy or receipt. / Auto Alerts folosește fotografiile ca să atașezi polița sau chitanța."
+        }
+      ],
+      [
+        "expo-document-picker",
+        {
+          "iCloudContainerEnvironment": "Production"
         }
       ]
     ],
     "experiments": {
-      "typedRoutes": true,
-      "reactCompiler": true
+      "typedRoutes": true
     }
   }
 }

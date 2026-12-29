@@ -1,56 +1,148 @@
-# Welcome to your Expo app 👋
+# Auto Alerts
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Alerte RCA și rovinietă pentru România. Verificarea oficială se face pe **AIDA** și **eToll**. Aplicația nu face scraping și nu ocolește CAPTCHA.
 
-## Get started
+MVP: web + mobile (Expo), română și engleză, cont opțional, garaj, alerte email, panou admin.
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Rulare locală (fără Google, fără SMTP)
 
 ```bash
-npm run reset-project
+npm install
+npm run web
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Deschide `http://localhost:8081`.
 
-### Other setup steps
+Fără `EXPO_PUBLIC_SUPABASE_*`, aplicația pornește în **mod demo**:
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+- `demo@autoalerts.ro` / `demo1234`
+- `admin@autoalerts.ro` / `demo1234`
 
-## Learn more
+Poți verifica un număr, confirma o dată și vedea garajul. Emailurile reale nu pleacă în modul demo.
 
-To learn more about developing your project with Expo, look at the following resources:
+Pe telefon: `npm start`, apoi Expo Go.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Ce testezi local
 
-## Join the community
+1. Schimbă limba RO / EN
+2. Verifică RCA sau rovinieta fără cont (hand-off către site-ul oficial)
+3. Creează cont sau intră cu userul demo
+4. Confirmă o dată de expirare și vezi Garaj + Alerte
+5. Creează o etichetă sau o flotă
+6. Intră cu adminul demo și deschide panoul Admin
 
-Join our community of developers creating universal apps.
+## După test: Supabase, Google, SMTP
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Nu pune secretele în Git. După ce aplicația merge local, urmează pașii de mai jos.
+
+### 1. Proiect Supabase
+
+1. Creează un proiect pe [supabase.com](https://supabase.com)
+2. Rulează migrările din `supabase/migrations` în SQL Editor, în ordine
+3. Copiază URL și anon key:
+
+```bash
+copy .env.example .env
+```
+
+4. Completează:
+
+```
+EXPO_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+```
+
+5. Repornește `npm run web`
+
+Primul admin:
+
+```sql
+update public.profiles
+set roles = array['user','admin']
+where email = 'EMAILUL_TAU';
+```
+
+### 2. Google Authentication
+
+Nu trimite Client Secret în chat și nu îl pune în repo.
+
+1. Deschide [Google Cloud Console](https://console.cloud.google.com/)
+2. Creează un proiect, de exemplu `Auto Alerts`
+3. APIs & Services → **OAuth consent screen**
+   - External
+   - App name: `Auto Alerts`
+   - scopes: `email`, `profile`, `openid`
+   - adaugă-ți emailul ca test user cât timp app-ul e în Testing
+4. APIs & Services → Credentials → **OAuth client ID** → Web application
+   - Authorized JavaScript origins:
+     - `http://localhost:8081`
+     - domeniul Vercel, după deploy
+   - Authorized redirect URIs:
+     - `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback`
+5. Copiază **Client ID** și **Client Secret**
+6. Supabase Dashboard → Authentication → Providers → Google → Enable
+   - lipește Client ID și Client Secret
+   - salvează
+7. Supabase → Authentication → URL Configuration
+   - Site URL: domeniul de producție, sau `http://localhost:8081` cât testezi
+   - Redirect URLs:
+     - `http://localhost:8081/**`
+     - `https://YOUR-VERCEL-APP.vercel.app/**`
+     - `https://*-YOUR-TEAM.vercel.app/**`
+     - `autoalerts://**`
+     - `exp://**`
+
+Google Login rămâne oprit în demo. După pașii de mai sus, butonul **Continuă cu Google** folosește Supabase.
+
+### 3. Gmail SMTP
+
+1. Cont Google → 2-Step Verification → **App passwords**
+2. Copiază parola de 16 caractere
+3. Setează secretele pe **Supabase**, nu pe Vercel:
+
+```powershell
+npx supabase secrets set `
+  SMTP_HOST="smtp.gmail.com" `
+  SMTP_PORT="465" `
+  SMTP_SECURE="true" `
+  SMTP_USER="ADRESA_TA@gmail.com" `
+  SMTP_PASS="xxxx xxxx xxxx xxxx" `
+  EMAIL_FROM="Auto Alerts <ADRESA_TA@gmail.com>" `
+  ALERTS_CRON_SECRET="un-secret-lung" `
+  ALERTS_ENABLED="true"
+```
+
+4. Deploy functions:
+
+```powershell
+npx supabase functions deploy expiry-alerts --no-verify-jwt
+npx supabase functions deploy marketing-send
+npx supabase functions deploy delete-account
+npx supabase functions deploy admin-delete-user
+```
+
+5. Programează alertele zilnic (Supabase → Edge Functions → expiry-alerts → schedule), cu header `x-alerts-cron-secret`.
+
+Pe Preview, setează `ALERTS_ENABLED=false` ca să nu plece mailuri de test.
+
+### 4. GitHub, Vercel, preview pe PR
+
+1. Creează repo-ul GitHub și urcă proiectul pe `main`
+2. Importă repo-ul în Vercel
+3. Env Vercel (Preview + Production): `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`
+4. Un Pull Request creează Preview pe Vercel
+5. Merge pe `main` publică Production
+6. Supabase → Project Settings → Integrations → GitHub
+   - working directory: `.`
+   - **Deploy to production**: on
+   - la merge pe `main` se aplică migrările și funcțiile
+
+Preview izolat de bază de date (branching) cere **Supabase Pro**. Pe Free, Preview-ul web tot apare, dar folosește același proiect Supabase.
+
+Nu folosi force push pe `main`.
+
+## Stack
+
+- Expo Router (iOS, Android, web)
+- Supabase Auth + Postgres + Edge Functions
+- Vercel pentru web
