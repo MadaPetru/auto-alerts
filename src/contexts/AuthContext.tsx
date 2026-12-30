@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Platform } from 'react-native';
 import { IS_DEMO } from '@/lib/config';
 import { applyPendingMarketing } from '@/lib/marketing-consent';
 import type { AppLocale } from '@/locales/types';
@@ -50,8 +51,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     (async () => {
       try {
         const api = await getApi();
-        const next = await applyPendingMarketing(await api.getSession());
-        if (mounted) setProfile(next);
+        try {
+          const next = await applyPendingMarketing(await api.getSession());
+          if (mounted) setProfile(next);
+        } catch {
+          if (mounted) setProfile(null);
+        }
         const { getSupabase } = await import('@/lib/supabase');
         const supabase = getSupabase();
         const sub = supabase?.auth.onAuthStateChange(() => {
@@ -88,7 +93,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (IS_DEMO) throw new Error('GOOGLE_DEMO');
         const { signInWithGoogle } = await import('@/lib/auth/oauth');
         await signInWithGoogle();
-        await refresh();
+        if (Platform.OS !== 'web') await refresh();
       },
       signOut: async () => {
         const api = await getApi();

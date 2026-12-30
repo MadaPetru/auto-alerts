@@ -1,12 +1,13 @@
 import { Link, useRouter } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
-import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { HeaderBar } from '@/components/HeaderBar';
 import { Button, Card, Field, Screen, Title } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { useFeedback } from '@/contexts/FeedbackContext';
 import { useLocale } from '@/contexts/LocaleContext';
+import { consumePendingGoogle } from '@/lib/auth/pending-google';
 import { rememberMarketingChoice } from '@/lib/marketing-consent';
 import { pageMetadata } from '@/lib/seo';
 import { colors, spacing } from '@/lib/theme';
@@ -21,7 +22,7 @@ export function generateMetadata(): Metadata {
 
 export default function RegisterScreen() {
   const { t, locale } = useLocale();
-  const { signUp, signInGoogle } = useAuth();
+  const { profile, ready, signUp, signInGoogle } = useAuth();
   const { notify, run } = useFeedback();
   const router = useRouter();
   const [displayName, setDisplayName] = useState('');
@@ -31,6 +32,18 @@ export default function RegisterScreen() {
   const [marketing, setMarketing] = useState(false);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState<'email' | 'google' | null>(null);
+
+  useEffect(() => {
+    if (ready && profile) router.replace('/');
+  }, [profile, ready, router]);
+
+  useEffect(() => {
+    if (!ready || profile) return;
+    if (!consumePendingGoogle()) return;
+    void registerGoogle(true);
+    // Start Google once after the static page hands off to the app shell.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile, ready]);
 
   function requireLegal() {
     if (!accepted) {
@@ -62,25 +75,26 @@ export default function RegisterScreen() {
     notify(t('common.error'), 'error');
   }
 
-  async function registerGoogle() {
-    if (!requireLegal()) return;
+  async function registerGoogle(skipLegal = false) {
+    if (!skipLegal && !requireLegal()) return;
     setBusy('google');
     const ok = await run(
       t('common.signingUp'),
       async () => {
-        await rememberMarketingChoice(marketing);
+        if (!skipLegal) await rememberMarketingChoice(marketing);
         await signInGoogle();
         return true;
       },
     );
     setBusy(null);
     if (ok) {
+      if (Platform.OS === 'web') return;
       notify(t('feedback.signedUp'));
       router.replace('/');
       return;
     }
-    setError(t('common.error'));
-    notify(t('common.error'), 'error');
+    setError(t('auth.googleFailed'));
+    notify(t('auth.googleFailed'), 'error');
   }
 
   return (

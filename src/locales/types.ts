@@ -148,6 +148,7 @@ export type TranslationDict = {
     noAccount: string;
     hasAccount: string;
     invalid: string;
+    googleFailed: string;
     acceptLegal: string;
     marketingOptIn: string;
     needLegal: string;

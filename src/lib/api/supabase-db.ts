@@ -39,6 +39,21 @@ async function profileFromUser(userId: string, email: string): Promise<Profile> 
 export const supabaseApi = {
   async getSession(): Promise<Profile | null> {
     const supabase = client();
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      const code = url.searchParams.get('code');
+      const current = await supabase.auth.getSession();
+      if (!current.data.session && code) {
+        const exchanged = await supabase.auth.exchangeCodeForSession(code);
+        if (exchanged.error) {
+          const retry = await supabase.auth.getSession();
+          if (!retry.data.session) throw exchanged.error;
+        }
+        url.searchParams.delete('code');
+        url.searchParams.delete('state');
+        window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
+      }
+    }
     const { data } = await supabase.auth.getSession();
     const user = data.session?.user;
     if (!user) return null;

@@ -153,6 +153,7 @@ const en: TranslationDict = {
     noAccount: 'No account yet? Create one.',
     hasAccount: 'Already have an account? Sign in.',
     invalid: 'Wrong email or password.',
+    googleFailed: 'Google sign-in could not be completed. Please try again.',
     acceptLegal: 'I accept the terms and the privacy policy.',
     marketingOptIn: 'I want Auto Alerts emails. I can unsubscribe at any time.',
     needLegal: 'Accept the terms and privacy policy to create the account.',

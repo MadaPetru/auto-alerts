@@ -3,6 +3,7 @@
   if (!configEl) return;
   var config = JSON.parse(configEl.textContent || '{}');
   var path = location.pathname.replace(/\/$/, '') || '/';
+  if (path.slice(-5) === '.html') path = path.slice(0, -5);
 
   function read(key) {
     try {
@@ -237,7 +238,12 @@
         });
     });
     var google = document.getElementById('google');
-    if (google) google.addEventListener('click', loadExpo);
+    if (google) {
+      google.addEventListener('click', function () {
+        write('autoalerts.google', '1');
+        loadExpo();
+      });
+    }
   }
 
   function bindRegister() {
@@ -290,12 +296,23 @@
           return;
         }
         write('autoalerts.marketing', document.getElementById('marketing').checked ? '1' : '0');
+        write('autoalerts.google', '1');
         loadExpo();
       });
     }
   }
 
-  if (hasSession() || read('autoalerts.locale') === 'en') {
+  function hasAuthCallback() {
+    try {
+      var query = location.search || '';
+      var hash = location.hash || '';
+      return /(?:\?|&)(code|error|error_description)=/.test(query) || /access_token=/.test(hash);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  if (hasSession() || hasAuthCallback() || read('autoalerts.locale') === 'en') {
     loadExpo();
     return;
   }

@@ -153,6 +153,7 @@ const ro: TranslationDict = {
     noAccount: 'Nu ai cont? Creează unul.',
     hasAccount: 'Ai deja cont? Autentifică-te.',
     invalid: 'Email sau parolă greșite.',
+    googleFailed: 'Autentificarea cu Google nu a putut fi finalizată. Încearcă din nou.',
     acceptLegal: 'Accept termenii și politica de confidențialitate.',
     marketingOptIn: 'Vreau să primesc emailuri despre Auto Alerts. Mă pot dezabona oricând.',
     needLegal: 'Acceptă termenii și politica de confidențialitate ca să creezi contul.',
