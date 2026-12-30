@@ -1,12 +1,24 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import type { Metadata } from 'expo-router/server';
 import { useEffect, useState } from 'react';
+import { pageMetadata } from '@/lib/seo';
+
 import { HeaderBar } from '@/components/HeaderBar';
-import { Button, Card, Field, Screen, Subtitle, Title } from '@/components/ui';
+import { Button, Card, Field, Heading, Screen, Subtitle, Title } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLocale } from '@/contexts/LocaleContext';
 import { api } from '@/lib/api';
 import { parseIsoDate } from '@/lib/dates';
 import type { Vehicle, VehicleDocument } from '@/lib/types';
+
+export function generateMetadata(): Metadata {
+  return pageMetadata({
+    title: 'Vehicul | Auto Alerts',
+    description: 'Detalii vehicul și date confirmate în Auto Alerts.',
+    path: '/vehicle',
+    index: false,
+  });
+}
 
 export default function VehicleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -73,7 +85,7 @@ export default function VehicleScreen() {
         <Button label={t('common.save')} onPress={() => void save('rovinieta', vigDate)} />
       </Card>
       <Card>
-        <Title>{t('garage.history')}</Title>
+        <Heading>{t('garage.history')}</Heading>
         {history.length === 0 ? <Subtitle>{t('garage.noHistory')}</Subtitle> : history.map((line) => <Subtitle key={line}>{line}</Subtitle>)}
       </Card>
     </Screen>

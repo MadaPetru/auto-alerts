@@ -3,6 +3,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
+import { CookieBanner } from '@/components/CookieBanner';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { LocaleProvider, useLocale } from '@/contexts/LocaleContext';
 import { colors } from '@/lib/theme';
@@ -29,6 +30,7 @@ function RootStack() {
           contentStyle: { backgroundColor: colors.bg },
         }}
       />
+      <CookieBanner />
     </>
   );
 }

@@ -1,17 +1,28 @@
 import { useFocusEffect } from 'expo-router';
+import type { Metadata } from 'expo-router/server';
 import { useCallback, useState } from 'react';
+import { pageMetadata } from '@/lib/seo';
+
 import { Text } from 'react-native';
 import { HeaderBar } from '@/components/HeaderBar';
-import { Button, Card, Chip, Field, Screen, Subtitle, Title } from '@/components/ui';
+import { Button, Card, Chip, Field, Heading, Screen, Subtitle, Title } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLocale } from '@/contexts/LocaleContext';
 import { api } from '@/lib/api';
-import { colors } from '@/lib/theme';
 import type { AdminStats, MailDraft, Profile } from '@/lib/types';
+
+export function generateMetadata(): Metadata {
+  return pageMetadata({
+    title: 'Admin | Auto Alerts',
+    description: 'Panou de administrare Auto Alerts.',
+    path: '/admin',
+    index: false,
+  });
+}
 
 export default function AdminScreen() {
   const { t, locale } = useLocale();
-  const { can, isDemo } = useAuth();
+  const { can } = useAuth();
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [users, setUsers] = useState<Profile[]>([]);
   const [drafts, setDrafts] = useState<MailDraft[]>([]);
@@ -54,7 +65,6 @@ export default function AdminScreen() {
     <Screen>
       <HeaderBar />
       <Title>{t('admin.title')}</Title>
-      {isDemo ? <Text style={{ color: colors.inkMuted }}>{t('admin.previewOff')}</Text> : null}
       {stats ? (
         <Card>
           <Text>{t('admin.users')}: {stats.users}</Text>
@@ -68,7 +78,7 @@ export default function AdminScreen() {
       ) : null}
 
       <Card>
-        <Title>{t('admin.userList')}</Title>
+        <Heading>{t('admin.userList')}</Heading>
         {users.map((user) => (
           <Card key={user.id}>
             <Text>{user.displayName} · {user.email}</Text>
@@ -93,7 +103,7 @@ export default function AdminScreen() {
       </Card>
 
       <Card>
-        <Title>{t('admin.marketing')}</Title>
+        <Heading>{t('admin.marketing')}</Heading>
         {drafts.map((draft) => (
           <Chip
             key={draft.id}

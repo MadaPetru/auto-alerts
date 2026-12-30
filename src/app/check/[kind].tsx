@@ -2,10 +2,13 @@ import * as Clipboard from 'expo-clipboard';
 import * as DocumentPicker from 'expo-document-picker';
 import * as Linking from 'expo-linking';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import type { Metadata } from 'expo-router/server';
 import { useMemo, useState } from 'react';
+import { pageMetadata } from '@/lib/seo';
+
 import { Text } from 'react-native';
 import { HeaderBar } from '@/components/HeaderBar';
-import { Button, Card, Field, Screen, Subtitle, Title } from '@/components/ui';
+import { Button, Card, Field, Heading, Screen, Subtitle, Title } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLocale } from '@/contexts/LocaleContext';
 import { api } from '@/lib/api';
@@ -14,6 +17,21 @@ import { parseIsoDate } from '@/lib/dates';
 import { isValidRoPlate, isValidVin, normalizePlate, normalizeSerial, normalizeVin } from '@/lib/plates';
 import { colors } from '@/lib/theme';
 import type { DocumentKind } from '@/lib/types';
+
+export function generateStaticParams() {
+  return [{ kind: 'rca' }, { kind: 'rovinieta' }];
+}
+
+export function generateMetadata(_request: undefined, params: { kind?: string }): Metadata {
+  const vignette = params.kind === 'rovinieta';
+  return pageMetadata({
+    title: vignette ? 'Verificare rovinietă | Auto Alerts' : 'Verificare RCA | Auto Alerts',
+    description: vignette
+      ? 'Pornește verificarea rovinietei și continuă pe portalul oficial eToll / CNAIR.'
+      : 'Pornește verificarea RCA și continuă pe pagina oficială AIDA.',
+    path: vignette ? '/check/rovinieta' : '/check/rca',
+  });
+}
 
 export default function CheckScreen() {
   const { kind: rawKind } = useLocalSearchParams<{ kind: string }>();
@@ -140,7 +158,7 @@ export default function CheckScreen() {
 
       {step === 'handoff' || step === 'confirm' ? (
         <Card>
-          <Title>{t('check.handoffTitle')}</Title>
+          <Heading>{t('check.handoffTitle')}</Heading>
           <Subtitle>{kind === 'rca' ? t('check.handoffBodyRca') : t('check.handoffBodyRovinieta')}</Subtitle>
           <Text>{t('check.stepCopy')}</Text>
           <Text>{t('check.stepOpen')}</Text>
@@ -154,7 +172,7 @@ export default function CheckScreen() {
 
       {step === 'confirm' ? (
         <Card>
-          <Title>{t('check.confirmTitle')}</Title>
+          <Heading>{t('check.confirmTitle')}</Heading>
           <Subtitle>{t('check.confirmHint')}</Subtitle>
           {profile ? (
             <>

@@ -9,6 +9,7 @@ export type Profile = {
   email: string;
   displayName: string;
   locale: AppLocale;
+  marketingOptIn: boolean;
   roles: string[];
   entitlements: Entitlement[];
 };

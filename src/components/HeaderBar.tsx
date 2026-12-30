@@ -1,15 +1,19 @@
+import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { useLocale } from '@/contexts/LocaleContext';
-import { colors, spacing } from '@/lib/theme';
+import { colors, radii, spacing } from '@/lib/theme';
 
 export function HeaderBar() {
   const { t } = useLocale();
   return (
     <View style={styles.wrap}>
-      <View>
-        <Text style={styles.brand}>{t('brand')}</Text>
-        <Text style={styles.tag}>{t('tagline')}</Text>
+      <View style={styles.brandRow}>
+        <Image source={require('../../assets/images/icon.png')} style={styles.mark} accessibilityLabel="Auto Alerts" />
+        <View>
+          <Text style={styles.brand}>{t('brand')}</Text>
+          <Text style={styles.tag}>{t('tagline')}</Text>
+        </View>
       </View>
       <LanguageSwitch />
     </View>
@@ -24,6 +28,12 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     flexWrap: 'wrap',
   },
-  brand: { fontSize: 22, fontWeight: '800', color: colors.brand },
-  tag: { color: colors.inkMuted, marginTop: 2 },
+  brandRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  mark: {
+    width: 40,
+    height: 40,
+    borderRadius: radii.md,
+  },
+  brand: { fontSize: 20, fontWeight: '800', color: colors.ink },
+  tag: { color: colors.inkMuted, marginTop: 1, fontSize: 13 },
 });

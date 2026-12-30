@@ -1,11 +1,23 @@
 import { Link, useRouter } from 'expo-router';
+import type { Metadata } from 'expo-router/server';
 import { useState } from 'react';
-import { Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { HeaderBar } from '@/components/HeaderBar';
 import { Button, Card, Field, Screen, Title } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLocale } from '@/contexts/LocaleContext';
-import { colors } from '@/lib/theme';
+import { rememberMarketingChoice } from '@/lib/marketing-consent';
+import { pageMetadata } from '@/lib/seo';
+import { colors, spacing } from '@/lib/theme';
+
+export function generateMetadata(): Metadata {
+  return pageMetadata({
+    title: 'Creează cont | Auto Alerts',
+    description: 'Creează un cont Auto Alerts pentru garaj și alerte de expirare.',
+    path: '/register',
+    index: false,
+  });
+}
 
 export default function RegisterScreen() {
   const { t, locale } = useLocale();
@@ -14,7 +26,18 @@ export default function RegisterScreen() {
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [accepted, setAccepted] = useState(false);
+  const [marketing, setMarketing] = useState(false);
   const [error, setError] = useState('');
+
+  function requireLegal() {
+    if (!accepted) {
+      setError(t('auth.needLegal'));
+      return false;
+    }
+    setError('');
+    return true;
+  }
 
   return (
     <Screen>
@@ -24,26 +47,75 @@ export default function RegisterScreen() {
         <Field label={t('auth.displayName')} value={displayName} onChangeText={setDisplayName} />
         <Field label={t('auth.email')} autoCapitalize="none" keyboardType="email-address" value={email} onChangeText={setEmail} />
         <Field label={t('auth.password')} secureTextEntry value={password} onChangeText={setPassword} />
-        {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: accepted }}
+          onPress={() => setAccepted((value) => !value)}
+          style={styles.checkRow}
+        >
+          <View style={[styles.box, accepted && styles.boxOn]} />
+          <Text style={styles.checkLabel}>{t('auth.acceptLegal')}</Text>
+        </Pressable>
+        <View style={styles.legalLinks}>
+          <Link href="/legal/terms" style={styles.link}>
+            {t('account.terms')}
+          </Link>
+          <Link href="/legal/privacy" style={styles.link}>
+            {t('account.privacy')}
+          </Link>
+        </View>
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: marketing }}
+          onPress={() => setMarketing((value) => !value)}
+          style={styles.checkRow}
+        >
+          <View style={[styles.box, marketing && styles.boxOn]} />
+          <Text style={styles.checkLabel}>{t('auth.marketingOptIn')}</Text>
+        </Pressable>
+        {error ? <Text style={styles.error}>{error}</Text> : null}
         <Button
           label={t('common.register')}
-          onPress={() =>
-            void signUp(email, password, displayName, locale)
+          disabled={!accepted}
+          onPress={() => {
+            if (!requireLegal()) return;
+            void signUp(email, password, displayName, locale, marketing)
               .then(() => router.replace('/'))
-              .catch(() => setError(t('common.error')))
-          }
+              .catch(() => setError(t('common.error')));
+          }}
         />
         <Button
           label={t('auth.google')}
           tone="ghost"
-          onPress={() =>
-            void signInGoogle()
+          disabled={!accepted}
+          onPress={() => {
+            if (!requireLegal()) return;
+            void rememberMarketingChoice(marketing).then(() => signInGoogle())
               .then(() => router.replace('/'))
-              .catch(() => setError(t('auth.googleDisabled')))
-          }
+              .catch(() => setError(t('common.error')));
+          }}
         />
       </Card>
-      <Link href="/login">{t('auth.hasAccount')}</Link>
+      <Link href="/login" style={styles.link}>
+        {t('auth.hasAccount')}
+      </Link>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  error: { color: colors.danger, fontWeight: '600' },
+  link: { color: colors.brand, fontWeight: '700' },
+  checkRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+  box: {
+    width: 20,
+    height: 20,
+    borderRadius: 6,
+    borderWidth: 2,
+    borderColor: colors.brand,
+    marginTop: 2,
+  },
+  boxOn: { backgroundColor: colors.brand },
+  checkLabel: { flex: 1, color: colors.ink, lineHeight: 21 },
+  legalLinks: { flexDirection: 'row', gap: spacing.md, marginTop: -spacing.sm },
+});

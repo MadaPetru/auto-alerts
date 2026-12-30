@@ -1,0 +1,14 @@
+{
+  "name": "Auto Alerts",
+  "short_name": "Auto Alerts",
+  "description": "Alerte RCA și rovinietă pentru România.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F3F6F8",
+  "theme_color": "#0C4A5C",
+  "lang": "ro",
+  "icons": [
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/favicon.png", "sizes": "48x48", "type": "image/png" }
+  ]
+}

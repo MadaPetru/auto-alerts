@@ -39,6 +39,7 @@ function seed(): DemoState {
     password: 'demo1234',
     displayName: 'Demo',
     locale: 'ro',
+    marketingOptIn: false,
     roles: ['user'],
     entitlements: entitlementsForRoles(['user']),
   };
@@ -48,6 +49,7 @@ function seed(): DemoState {
     password: 'demo1234',
     displayName: 'Admin',
     locale: 'ro',
+    marketingOptIn: false,
     roles: ['user', 'admin'],
     entitlements: entitlementsForRoles(['user', 'admin']),
   };
@@ -105,7 +107,7 @@ async function save(state: DemoState) {
 
 function toProfile(user: DemoUser): Profile {
   const { password: _password, ...profile } = user;
-  return { ...profile, entitlements: entitlementsForRoles(user.roles) };
+  return { ...profile, marketingOptIn: Boolean(user.marketingOptIn), entitlements: entitlementsForRoles(user.roles) };
 }
 
 function requireUser(state: DemoState) {
@@ -132,7 +134,7 @@ export const demoApi = {
     return toProfile(user);
   },
 
-  async signUp(email: string, password: string, displayName: string, locale: AppLocale) {
+  async signUp(email: string, password: string, displayName: string, locale: AppLocale, marketingOptIn = false) {
     const state = await load();
     if (state.users.some((item) => item.email.toLowerCase() === email.trim().toLowerCase())) {
       throw new Error('EXISTS');
@@ -143,6 +145,7 @@ export const demoApi = {
       password,
       displayName: displayName.trim() || email.split('@')[0],
       locale,
+      marketingOptIn,
       roles: ['user'],
       entitlements: entitlementsForRoles(['user']),
     };
@@ -164,6 +167,13 @@ export const demoApi = {
     const user = state.users.find((item) => item.id === state.sessionUserId);
     if (!user) return;
     user.locale = locale;
+    await save(state);
+  },
+
+  async updateMarketingOptIn(marketingOptIn: boolean) {
+    const state = await load();
+    const user = requireUser(state);
+    user.marketingOptIn = marketingOptIn;
     await save(state);
   },
 

@@ -1,14 +1,15 @@
-import { HeaderBar } from '@/components/HeaderBar';
-import { Screen, Subtitle, Title } from '@/components/ui';
-import { useLocale } from '@/contexts/LocaleContext';
+import type { Metadata } from 'expo-router/server';
+import { LegalDocument } from '@/components/LegalDocument';
+import { pageMetadata } from '@/lib/seo';
+
+export function generateMetadata(): Metadata {
+  return pageMetadata({
+    title: 'Termeni și condiții | Auto Alerts',
+    description: 'Termenii de folosire Auto Alerts pentru verificarea RCA și a rovinietei.',
+    path: '/legal/terms',
+  });
+}
 
 export default function TermsScreen() {
-  const { t } = useLocale();
-  return (
-    <Screen>
-      <HeaderBar />
-      <Title>{t('legal.termsTitle')}</Title>
-      <Subtitle>{t('legal.termsBody')}</Subtitle>
-    </Screen>
-  );
+  return <LegalDocument kind="terms" />;
 }

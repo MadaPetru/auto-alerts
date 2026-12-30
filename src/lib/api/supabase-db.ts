@@ -30,6 +30,7 @@ async function profileFromUser(userId: string, email: string): Promise<Profile> 
     email: data?.email || email,
     displayName: data?.display_name || email.split('@')[0],
     locale: data?.locale === 'en' ? 'en' : 'ro',
+    marketingOptIn: Boolean(data?.marketing_opt_in),
     roles,
     entitlements: entitlementsForRoles(roles),
   };
@@ -51,14 +52,15 @@ export const supabaseApi = {
     return profileFromUser(data.user.id, data.user.email ?? email);
   },
 
-  async signUp(email: string, password: string, displayName: string, locale: AppLocale) {
+  async signUp(email: string, password: string, displayName: string, locale: AppLocale, marketingOptIn = false) {
     const supabase = client();
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { display_name: displayName, locale } },
+      options: { data: { display_name: displayName, locale, marketing_opt_in: marketingOptIn } },
     });
     if (error || !data.user) throw error ?? new Error('SIGNUP');
+    await supabase.from('profiles').update({ marketing_opt_in: marketingOptIn }).eq('id', data.user.id);
     return profileFromUser(data.user.id, data.user.email ?? email);
   },
 
@@ -71,6 +73,14 @@ export const supabaseApi = {
     const { data } = await supabase.auth.getUser();
     if (!data.user) return;
     await supabase.from('profiles').update({ locale }).eq('id', data.user.id);
+  },
+
+  async updateMarketingOptIn(marketingOptIn: boolean) {
+    const supabase = client();
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) return;
+    const { error } = await supabase.from('profiles').update({ marketing_opt_in: marketingOptIn }).eq('id', data.user.id);
+    if (error) throw error;
   },
 
   async deleteAccount() {
@@ -289,6 +299,7 @@ export const supabaseApi = {
         email: row.email,
         displayName: row.display_name,
         locale: row.locale === 'en' ? 'en' : 'ro',
+        marketingOptIn: Boolean(row.marketing_opt_in),
         roles: row.roles ?? ['user'],
         entitlements: entitlementsForRoles(row.roles),
       }),

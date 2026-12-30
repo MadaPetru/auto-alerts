@@ -34,6 +34,11 @@ yarn-error.*
 .env
 .env*.local
 .env.local
+.env*
+!.env.example
+
+# supabase local
+supabase/.temp
 
 # typescript
 *.tsbuildinfo
@@ -43,3 +48,5 @@ example
 # generated native folders
 /ios
 /android
+
+.vercel

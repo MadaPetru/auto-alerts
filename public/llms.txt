@@ -1,0 +1,36 @@
+# Auto Alerts
+
+> Auto Alerts helps drivers in Romania check RCA insurance and the vignette, then receive expiry alerts. The official check happens on AIDA and eToll. Auto Alerts does not scrape those sites and does not bypass CAPTCHA.
+
+Site: https://auto-alerts.vercel.app
+Languages: Romanian, English
+App: web, iOS, Android
+
+## What Auto Alerts does
+
+- Lets anyone start an RCA check and continue on the official AIDA page: https://www.aida.info.ro/polite-rca
+- Lets anyone start a vignette check and continue on the official eToll / CNAIR page: https://portal.etoll.ro/verificare-rovinieta
+- After the official check, a signed-in user can confirm the expiry date they saw
+- Sends reminder alerts from the dates the user confirmed
+- Optional account with email or Google, garage, tagged cars, and fleets
+
+## What Auto Alerts does not do
+
+- It does not query AIDA or eToll automatically
+- It does not replace the official RCA or vignette result
+- It does not sell personal data
+- It does not use advertising cookies
+
+## Public pages
+
+- https://auto-alerts.vercel.app/
+- https://auto-alerts.vercel.app/check/rca
+- https://auto-alerts.vercel.app/check/rovinieta
+- https://auto-alerts.vercel.app/legal/privacy
+- https://auto-alerts.vercel.app/legal/terms
+- https://auto-alerts.vercel.app/legal/cookies
+- https://auto-alerts.vercel.app/legal/gdpr
+
+## Legal
+
+Privacy, terms, cookies, and GDPR rights are published on the legal pages above. Users can delete their account from the Account screen.

@@ -1,14 +1,15 @@
-import { HeaderBar } from '@/components/HeaderBar';
-import { Screen, Subtitle, Title } from '@/components/ui';
-import { useLocale } from '@/contexts/LocaleContext';
+import type { Metadata } from 'expo-router/server';
+import { LegalDocument } from '@/components/LegalDocument';
+import { pageMetadata } from '@/lib/seo';
+
+export function generateMetadata(): Metadata {
+  return pageMetadata({
+    title: 'Politica de confidențialitate | Auto Alerts',
+    description: 'Cum prelucrează Auto Alerts datele de cont, garaj și alerte, conform GDPR.',
+    path: '/legal/privacy',
+  });
+}
 
 export default function PrivacyScreen() {
-  const { t } = useLocale();
-  return (
-    <Screen>
-      <HeaderBar />
-      <Title>{t('legal.privacyTitle')}</Title>
-      <Subtitle>{t('legal.privacyBody')}</Subtitle>
-    </Screen>
-  );
+  return <LegalDocument kind="privacy" />;
 }

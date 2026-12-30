@@ -10,13 +10,15 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, radii, spacing } from '@/lib/theme';
+import { SiteFooter } from '@/components/SiteFooter';
+import { colors, radii, shadow, spacing } from '@/lib/theme';
 
 export function Screen({ children }: { children: React.ReactNode }) {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
         {children}
+        <SiteFooter />
       </ScrollView>
     </SafeAreaView>
   );
@@ -24,6 +26,10 @@ export function Screen({ children }: { children: React.ReactNode }) {
 
 export function Title({ children }: { children: React.ReactNode }) {
   return <Text style={styles.title}>{children}</Text>;
+}
+
+export function Heading({ children }: { children: React.ReactNode }) {
+  return <Text style={styles.heading}>{children}</Text>;
 }
 
 export function Subtitle({ children }: { children: React.ReactNode }) {
@@ -51,15 +57,23 @@ export function Button({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={[
+      style={({ pressed }) => [
         styles.button,
         tone === 'ghost' && styles.buttonGhost,
         tone === 'danger' && styles.buttonDanger,
         tone === 'accent' && styles.buttonAccent,
         disabled && styles.buttonDisabled,
+        pressed && styles.buttonPressed,
       ]}
     >
-      <Text style={[styles.buttonLabel, tone === 'ghost' && styles.buttonGhostLabel]}>{label}</Text>
+      <Text
+        style={[
+          styles.buttonLabel,
+          tone === 'ghost' && styles.buttonGhostLabel,
+        ]}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
@@ -100,7 +114,16 @@ export function Badge({
         tone === 'unknown' && { backgroundColor: colors.bgMuted },
       ]}
     >
-      <Text style={styles.badgeLabel}>{label}</Text>
+      <Text
+        style={[
+          styles.badgeLabel,
+          tone === 'valid' && { color: colors.success },
+          tone === 'soon' && { color: colors.warning },
+          tone === 'expired' && { color: colors.danger },
+        ]}
+      >
+        {label}
+      </Text>
     </View>
   );
 }
@@ -115,7 +138,12 @@ export function Chip({
   onPress: () => void;
 }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={[styles.chip, active && styles.chipActive]}>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={[styles.chip, active && styles.chipActive]}
+    >
       <Text style={[styles.chipLabel, active && styles.chipLabelActive]}>{label}</Text>
     </Pressable>
   );
@@ -124,60 +152,64 @@ export function Chip({
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   scroll: {
-    padding: spacing.lg,
-    paddingBottom: 120,
-    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    paddingTop: spacing.md,
+    paddingBottom: 128,
+    gap: spacing.lg,
     width: '100%',
-    maxWidth: 880,
+    maxWidth: 920,
     alignSelf: 'center',
   },
-  title: { fontSize: 28, fontWeight: '700', color: colors.ink, letterSpacing: -0.4 },
-  subtitle: { fontSize: 16, lineHeight: 22, color: colors.inkMuted },
+  title: { fontSize: 30, fontWeight: '800', color: colors.ink, letterSpacing: -0.6 },
+  heading: { fontSize: 20, fontWeight: '800', color: colors.ink, letterSpacing: -0.3 },
+  subtitle: { fontSize: 16, lineHeight: 24, color: colors.inkMuted },
   card: {
     backgroundColor: colors.bgElevated,
     borderRadius: radii.lg,
     padding: spacing.lg,
     borderWidth: 1,
     borderColor: colors.line,
-    gap: spacing.sm,
+    gap: spacing.md,
+    ...shadow.card,
   },
   button: {
     backgroundColor: colors.brand,
     borderRadius: radii.md,
-    paddingVertical: 14,
+    paddingVertical: 15,
     paddingHorizontal: spacing.lg,
     alignItems: 'center',
   },
   buttonAccent: { backgroundColor: colors.accent },
   buttonDanger: { backgroundColor: colors.danger },
-  buttonGhost: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.line },
+  buttonGhost: { backgroundColor: colors.brandSoft, borderWidth: 0 },
   buttonDisabled: { opacity: 0.5 },
+  buttonPressed: { opacity: 0.88 },
   buttonLabel: { color: colors.white, fontWeight: '700', fontSize: 16 },
-  buttonGhostLabel: { color: colors.ink },
+  buttonGhostLabel: { color: colors.brand },
   field: { gap: 6 },
-  fieldLabel: { color: colors.ink, fontWeight: '600' },
+  fieldLabel: { color: colors.ink, fontWeight: '700', fontSize: 13 },
   input: {
     borderWidth: 1,
     borderColor: colors.line,
-    backgroundColor: colors.white,
+    backgroundColor: colors.bg,
     borderRadius: radii.md,
     paddingHorizontal: spacing.md,
-    paddingVertical: 12,
+    paddingVertical: 13,
     color: colors.ink,
     fontSize: 16,
   },
   hint: { color: colors.inkFaint, fontSize: 13 },
-  badge: { alignSelf: 'flex-start', borderRadius: radii.pill, paddingHorizontal: 10, paddingVertical: 4 },
+  badge: { alignSelf: 'flex-start', borderRadius: radii.pill, paddingHorizontal: 10, paddingVertical: 5 },
   badgeLabel: { color: colors.ink, fontWeight: '700', fontSize: 12 },
   chip: {
     borderRadius: radii.pill,
     borderWidth: 1,
     borderColor: colors.line,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingVertical: 8,
     backgroundColor: colors.white,
   },
   chipActive: { backgroundColor: colors.brand, borderColor: colors.brand },
-  chipLabel: { color: colors.ink, fontWeight: '600' },
+  chipLabel: { color: colors.ink, fontWeight: '700' },
   chipLabelActive: { color: colors.white },
 });

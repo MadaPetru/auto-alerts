@@ -23,7 +23,6 @@ export type TranslationDict = {
     login: string;
     register: string;
     logout: string;
-    demoBanner: string;
     required: string;
     optional: string;
     error: string;
@@ -42,6 +41,13 @@ export type TranslationDict = {
     checkRovinietaHint: string;
     noAccount: string;
     haveAccount: string;
+    faqTitle: string;
+    faqOfficial: string;
+    faqOfficialBody: string;
+    faqAlerts: string;
+    faqAlertsBody: string;
+    faqAccount: string;
+    faqAccountBody: string;
   };
   check: {
     rcaTitle: string;
@@ -111,11 +117,16 @@ export type TranslationDict = {
     password: string;
     displayName: string;
     google: string;
-    googleDisabled: string;
     noAccount: string;
     hasAccount: string;
     invalid: string;
-    demoHint: string;
+    acceptLegal: string;
+    marketingOptIn: string;
+    needLegal: string;
+  };
+  cookies: {
+    banner: string;
+    accept: string;
   };
   account: {
     title: string;
@@ -127,6 +138,10 @@ export type TranslationDict = {
     privacy: string;
     terms: string;
     cookies: string;
+    gdpr: string;
+    marketing: string;
+    exportData: string;
+    exported: string;
   };
   admin: {
     title: string;
@@ -149,16 +164,13 @@ export type TranslationDict = {
     welcome: string;
     christmas: string;
     newYear: string;
-    previewOff: string;
     forbidden: string;
   };
   legal: {
     privacyTitle: string;
     termsTitle: string;
     cookiesTitle: string;
-    privacyBody: string;
-    termsBody: string;
-    cookiesBody: string;
+    gdprTitle: string;
   };
   status: {
     rca: string;

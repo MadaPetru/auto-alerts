@@ -23,7 +23,6 @@ const ro: TranslationDict = {
     login: 'Autentificare',
     register: 'Creează cont',
     logout: 'Ieși din cont',
-    demoBanner: 'Mod local de test. Datele stau pe acest dispozitiv până conectezi Supabase.',
     required: 'Obligatoriu',
     optional: 'Opțional',
     error: 'A apărut o eroare. Încearcă din nou.',
@@ -43,6 +42,15 @@ const ro: TranslationDict = {
     checkRovinietaHint: 'Redirecționare către eToll / TollRo, portalul CNAIR.',
     noAccount: 'Poți verifica fără cont. Alertele și garajul cer autentificare.',
     haveAccount: 'Ai deja cont? Intră ca să-ți vezi mașinile.',
+    faqTitle: 'Întrebări frecvente',
+    faqOfficial: 'Auto Alerts verifică automat RCA sau rovinieta?',
+    faqOfficialBody:
+      'Nu. Te trimitem pe AIDA pentru RCA și pe eToll pentru rovinietă. Verificarea oficială se face acolo, în sesiunea ta.',
+    faqAlerts: 'De unde vin alertele de expirare?',
+    faqAlertsBody:
+      'Alertele folosesc data pe care o confirmi după verificarea oficială. Nu preluăm automat rezultatul de pe AIDA sau eToll.',
+    faqAccount: 'Am nevoie de cont ca să verific?',
+    faqAccountBody: 'Nu. Poți verifica fără cont. Contul este necesar pentru garaj și alerte.',
   },
   check: {
     rcaTitle: 'Verificare RCA',
@@ -114,11 +122,17 @@ const ro: TranslationDict = {
     password: 'Parolă',
     displayName: 'Nume',
     google: 'Continuă cu Google',
-    googleDisabled: 'Google se activează după ce configurezi Client ID în Supabase.',
     noAccount: 'Nu ai cont? Creează unul.',
     hasAccount: 'Ai deja cont? Autentifică-te.',
     invalid: 'Email sau parolă greșite.',
-    demoHint: 'Conturi demo: demo@autoalerts.ro / demo1234 și admin@autoalerts.ro / demo1234',
+    acceptLegal: 'Accept termenii și politica de confidențialitate.',
+    marketingOptIn: 'Vreau să primesc emailuri despre Auto Alerts. Mă pot dezabona oricând.',
+    needLegal: 'Acceptă termenii și politica de confidențialitate ca să creezi contul.',
+  },
+  cookies: {
+    banner:
+      'Folosim stocare locală necesară pentru sesiune și limbă. Nu folosim cookie-uri de publicitate.',
+    accept: 'Am înțeles',
   },
   account: {
     title: 'Cont',
@@ -130,6 +144,10 @@ const ro: TranslationDict = {
     privacy: 'Confidențialitate',
     terms: 'Termeni',
     cookies: 'Cookie-uri',
+    gdpr: 'GDPR',
+    marketing: 'Primesc emailuri despre Auto Alerts',
+    exportData: 'Descarcă datele mele',
+    exported: 'Copia datelor a fost pregătită.',
   },
   admin: {
     title: 'Admin',
@@ -152,19 +170,13 @@ const ro: TranslationDict = {
     welcome: 'Bun venit',
     christmas: 'Crăciun',
     newYear: 'Anul Nou',
-    previewOff: 'În modul local, emailurile se înregistrează, fără SMTP.',
     forbidden: 'Nu ai acces la panoul de admin.',
   },
   legal: {
     privacyTitle: 'Politica de confidențialitate',
     termsTitle: 'Termeni și condiții',
     cookiesTitle: 'Politica de cookie-uri',
-    privacyBody:
-      'Auto Alerts prelucrează emailul, numărul de înmatriculare, VIN-ul, seria talonului și datele de expirare pe care le confirmi. Verificarea oficială se face pe AIDA și eToll, în sesiunea ta. Nu extragem automat rezultate de pe aceste site-uri. Poți cere ștergerea contului din ecranul Cont.',
-    termsBody:
-      'Auto Alerts te ajută să verifici RCA și rovinieta pe sursele oficiale și, dacă ai cont, să primești alerte pe baza datelor confirmate de tine. Rezultatul oficial rămâne cel afișat de AIDA / BAAR și CNAIR / eToll. Serviciul nu înlocuiește verificarea oficială.',
-    cookiesBody:
-      'Folosim stocare locală necesară pentru sesiune și limba aleasă. Nu folosim cookie-uri de publicitate în MVP.',
+    gdprTitle: 'Drepturile tale GDPR',
   },
   status: {
     rca: 'RCA',

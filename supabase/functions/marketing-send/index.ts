@@ -17,9 +17,13 @@ Deno.serve(async (req) => {
   const { data: draft } = await admin.from('mail_drafts').select('*').eq('id', draftId).maybeSingle();
   if (!draft) return Response.json({ error: 'draft' }, { status: 404 });
 
-  const { data: recipients } = await admin.from('profiles').select('id, email, locale').in('id', recipientIds ?? []);
+  const { data: recipients } = await admin
+    .from('profiles')
+    .select('id, email, locale, marketing_opt_in')
+    .in('id', recipientIds ?? []);
   let sent = 0;
   for (const recipient of recipients ?? []) {
+    if (!recipient.marketing_opt_in) continue;
     const locale = recipient.locale === 'en' ? 'en' : 'ro';
     const result = await sendEmail({
       to: recipient.email,

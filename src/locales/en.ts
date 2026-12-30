@@ -23,7 +23,6 @@ const en: TranslationDict = {
     login: 'Sign in',
     register: 'Create account',
     logout: 'Sign out',
-    demoBanner: 'Local test mode. Data stays on this device until you connect Supabase.',
     required: 'Required',
     optional: 'Optional',
     error: 'Something went wrong. Please try again.',
@@ -43,6 +42,15 @@ const en: TranslationDict = {
     checkRovinietaHint: 'Redirect to eToll / TollRo, the CNAIR portal.',
     noAccount: 'You can check without an account. Alerts and the garage need sign-in.',
     haveAccount: 'Already have an account? Sign in to see your cars.',
+    faqTitle: 'Frequently asked questions',
+    faqOfficial: 'Does Auto Alerts check RCA or the vignette automatically?',
+    faqOfficialBody:
+      'No. We send you to AIDA for RCA and to eToll for the vignette. The official check happens there, in your own session.',
+    faqAlerts: 'Where do the expiry alerts come from?',
+    faqAlertsBody:
+      'Alerts use the date you confirm after the official check. We do not pull the result from AIDA or eToll automatically.',
+    faqAccount: 'Do I need an account to check?',
+    faqAccountBody: 'No. You can check without an account. An account is needed for the garage and alerts.',
   },
   check: {
     rcaTitle: 'RCA check',
@@ -114,11 +122,16 @@ const en: TranslationDict = {
     password: 'Password',
     displayName: 'Name',
     google: 'Continue with Google',
-    googleDisabled: 'Google turns on after you add the Client ID in Supabase.',
     noAccount: 'No account yet? Create one.',
     hasAccount: 'Already have an account? Sign in.',
     invalid: 'Wrong email or password.',
-    demoHint: 'Demo accounts: demo@autoalerts.ro / demo1234 and admin@autoalerts.ro / demo1234',
+    acceptLegal: 'I accept the terms and the privacy policy.',
+    marketingOptIn: 'I want Auto Alerts emails. I can unsubscribe at any time.',
+    needLegal: 'Accept the terms and privacy policy to create the account.',
+  },
+  cookies: {
+    banner: 'We use necessary local storage for the session and language. We do not use advertising cookies.',
+    accept: 'Got it',
   },
   account: {
     title: 'Account',
@@ -130,6 +143,10 @@ const en: TranslationDict = {
     privacy: 'Privacy',
     terms: 'Terms',
     cookies: 'Cookies',
+    gdpr: 'GDPR',
+    marketing: 'Receive Auto Alerts emails',
+    exportData: 'Download my data',
+    exported: 'A copy of your data is ready.',
   },
   admin: {
     title: 'Admin',
@@ -152,19 +169,13 @@ const en: TranslationDict = {
     welcome: 'Welcome',
     christmas: 'Christmas',
     newYear: 'New Year',
-    previewOff: 'In local mode, emails are logged and not sent over SMTP.',
     forbidden: 'You do not have access to the admin panel.',
   },
   legal: {
     privacyTitle: 'Privacy policy',
     termsTitle: 'Terms and conditions',
     cookiesTitle: 'Cookie policy',
-    privacyBody:
-      'Auto Alerts processes your email, registration number, VIN, certificate series, and the expiry dates you confirm. The official check happens on AIDA and eToll, in your own session. We do not automatically extract results from those sites. You can delete your account from the Account screen.',
-    termsBody:
-      'Auto Alerts helps you check RCA and vignette status on the official sources and, if you have an account, receive alerts based on dates you confirm. The official result remains the one shown by AIDA / BAAR and CNAIR / eToll. The service does not replace the official check.',
-    cookiesBody:
-      'We use necessary local storage for the session and the selected language. The MVP does not use advertising cookies.',
+    gdprTitle: 'Your GDPR rights',
   },
   status: {
     rca: 'RCA',

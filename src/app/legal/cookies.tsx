@@ -1,14 +1,15 @@
-import { HeaderBar } from '@/components/HeaderBar';
-import { Screen, Subtitle, Title } from '@/components/ui';
-import { useLocale } from '@/contexts/LocaleContext';
+import type { Metadata } from 'expo-router/server';
+import { LegalDocument } from '@/components/LegalDocument';
+import { pageMetadata } from '@/lib/seo';
+
+export function generateMetadata(): Metadata {
+  return pageMetadata({
+    title: 'Politica de cookie-uri | Auto Alerts',
+    description: 'Auto Alerts folosește doar stocare locală necesară. Fără cookie-uri de publicitate.',
+    path: '/legal/cookies',
+  });
+}
 
 export default function CookiesScreen() {
-  const { t } = useLocale();
-  return (
-    <Screen>
-      <HeaderBar />
-      <Title>{t('legal.cookiesTitle')}</Title>
-      <Subtitle>{t('legal.cookiesBody')}</Subtitle>
-    </Screen>
-  );
+  return <LegalDocument kind="cookies" />;
 }

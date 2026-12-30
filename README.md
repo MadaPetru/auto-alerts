@@ -2,9 +2,15 @@
 
 Alerte RCA și rovinietă pentru România. Verificarea oficială se face pe **AIDA** și **eToll**. Aplicația nu face scraping și nu ocolește CAPTCHA.
 
-MVP: web + mobile (Expo), română și engleză, cont opțional, garaj, alerte email, panou admin.
+Web + iOS + Android (Expo), română și engleză, cont opțional, garaj, alerte email, panou admin.
 
-## Rulare locală (fără Google, fără SMTP)
+Proiectul curent:
+
+- Supabase: `https://tdqahcpicwjddzwyupkq.supabase.co`
+- Web: `https://auto-alerts.vercel.app`
+- Prefix variabile locale: `AUTO_ALERTS`
+
+## Rulare
 
 ```bash
 npm install
@@ -13,46 +19,68 @@ npm run web
 
 Deschide `http://localhost:8081`.
 
-Fără `EXPO_PUBLIC_SUPABASE_*`, aplicația pornește în **mod demo**:
+Valorile publice vin din environment, nu dintr-un `.env` local. Scripturile din `package.json` citesc variabilele de sistem și le mapează la `EXPO_PUBLIC_*` pentru Expo. `EXPO_NO_DOTENV=1` este setat automat, ca un fișier `.env` local să nu acopere valorile de sistem.
 
-- `demo@autoalerts.ro` / `demo1234`
-- `admin@autoalerts.ro` / `demo1234`
+Pe telefon: `npm start`, apoi Expo Go. După ce schimbi variabilele Windows, deschide un terminal nou.
 
-Poți verifica un număr, confirma o dată și vedea garajul. Emailurile reale nu pleacă în modul demo.
+## Environment, per proiect
 
-Pe telefon: `npm start`, apoi Expo Go.
+Fiecare proiect are un prefix în `project-env.json`. Pentru Auto Alerts prefixul este `AUTO_ALERTS`. Un alt proiect își alege alt prefix, de exemplu `CLUB_ADAKEEA`, și nu se calcă pe aceleași nume.
 
-## Ce testezi local
+### Local, Windows
 
-1. Schimbă limba RO / EN
-2. Verifică RCA sau rovinieta fără cont (hand-off către site-ul oficial)
-3. Creează cont sau intră cu userul demo
-4. Confirmă o dată de expirare și vezi Garaj + Alerte
-5. Creează o etichetă sau o flotă
-6. Intră cu adminul demo și deschide panoul Admin
+Pune valorile publice în variabilele **User** ale sistemului:
 
-## După test: Supabase, Google, SMTP
-
-Nu pune secretele în Git. După ce aplicația merge local, urmează pașii de mai jos.
-
-### 1. Proiect Supabase
-
-1. Creează un proiect pe [supabase.com](https://supabase.com)
-2. Rulează migrările din `supabase/migrations` în SQL Editor, în ordine
-3. Copiază URL și anon key:
-
-```bash
-copy .env.example .env
+```powershell
+powershell -File scripts/set-windows-env.ps1 -Name SUPABASE_URL -Value "https://YOUR_PROJECT.supabase.co"
+powershell -File scripts/set-windows-env.ps1 -Name SUPABASE_ANON_KEY -Value "YOUR_PUBLISHABLE_OR_ANON_KEY"
+powershell -File scripts/show-project-env.ps1
 ```
 
-4. Completează:
+Numele salvate:
 
-```
-EXPO_PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
-EXPO_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-```
+- `AUTO_ALERTS_SUPABASE_URL`
+- `AUTO_ALERTS_SUPABASE_ANON_KEY`
 
-5. Repornește `npm run web`
+La `npm run web` / `npm start` / `npm run export:web`, scriptul `scripts/with-project-env.mjs` le transformă în:
+
+- `EXPO_PUBLIC_SUPABASE_URL`
+- `EXPO_PUBLIC_SUPABASE_ANON_KEY`
+
+Expo poate inline-ui în bundle doar `process.env.EXPO_PUBLIC_*`. De aceea maparea se face la pornire.
+
+Secretele rămân tot cu prefixul proiectului, dar **nu** sunt `EXPO_PUBLIC_*`:
+
+- `AUTO_ALERTS_GOOGLE_CLIENT_ID`
+- `AUTO_ALERTS_GOOGLE_CLIENT_SECRET`
+- `AUTO_ALERTS_SMTP_USER`
+- `AUTO_ALERTS_SMTP_PASS`
+
+### Vercel
+
+Pe proiectul Vercel, Preview + Production + Development:
+
+- `EXPO_PUBLIC_SUPABASE_URL`
+- `EXPO_PUBLIC_SUPABASE_ANON_KEY`
+
+Build-ul de pe Vercel citește environment-ul proiectului. Nu pune acolo Client Secret, parola Gmail sau `service_role`.
+
+### Alt proiect
+
+1. Copiază `scripts/with-project-env.mjs`, `scripts/set-windows-env.ps1`, `scripts/show-project-env.ps1`
+2. Schimbă `prefix` în `project-env.json`
+3. În `package.json`, rulează Expo prin `node scripts/with-project-env.mjs`
+4. Setează variabilele Windows cu noul prefix
+5. Pe Vercel, păstrează numele `EXPO_PUBLIC_*` cerute de Expo
+
+## Supabase
+
+Nu pune secretele în Git.
+
+1. Proiectul este `tdqahcpicwjddzwyupkq`
+2. Migrările din `supabase/migrations` se rulează în ordine
+3. URL și cheia publishable / anon stau în environment, nu în `.env`
+4. Repornește `npm run web` după ce setezi variabilele Windows
 
 Primul admin:
 
@@ -62,43 +90,57 @@ set roles = array['user','admin']
 where email = 'EMAILUL_TAU';
 ```
 
-### 2. Google Authentication
+## Google Authentication
 
-Nu trimite Client Secret în chat și nu îl pune în repo.
+Client ID și Client Secret se pun în **Supabase** și, local, în variabilele Windows cu prefixul proiectului. Nu le pune în `EXPO_PUBLIC_*` și nu în Git.
 
-1. Deschide [Google Cloud Console](https://console.cloud.google.com/)
-2. Creează un proiect, de exemplu `Auto Alerts`
-3. APIs & Services → **OAuth consent screen**
-   - External
+1. [Google Cloud Console](https://console.cloud.google.com/) → proiect nou, de exemplu `Auto Alerts`
+2. APIs & Services → **OAuth consent screen**
+   - User type: External
    - App name: `Auto Alerts`
    - scopes: `email`, `profile`, `openid`
-   - adaugă-ți emailul ca test user cât timp app-ul e în Testing
-4. APIs & Services → Credentials → **OAuth client ID** → Web application
+   - cât timp app-ul e în Testing, adaugă emailul tău ca test user
+3. APIs & Services → Credentials → **Create credentials** → **OAuth client ID**
+   - Application type: **Web application**
    - Authorized JavaScript origins:
      - `http://localhost:8081`
-     - domeniul Vercel, după deploy
+     - `https://auto-alerts.vercel.app`
    - Authorized redirect URIs:
-     - `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback`
-5. Copiază **Client ID** și **Client Secret**
-6. Supabase Dashboard → Authentication → Providers → Google → Enable
+     - `https://tdqahcpicwjddzwyupkq.supabase.co/auth/v1/callback`
+4. Copiază **Client ID** și **Client Secret**
+5. Salvează-le local:
+
+```powershell
+powershell -File scripts/set-windows-env.ps1 -Name GOOGLE_CLIENT_ID -Value "CLIENT_ID"
+powershell -File scripts/set-windows-env.ps1 -Name GOOGLE_CLIENT_SECRET -Value "CLIENT_SECRET"
+```
+
+6. Supabase → Authentication → Providers → Google → Enable
    - lipește Client ID și Client Secret
    - salvează
 7. Supabase → Authentication → URL Configuration
-   - Site URL: domeniul de producție, sau `http://localhost:8081` cât testezi
+   - Site URL: `https://auto-alerts.vercel.app`
    - Redirect URLs:
      - `http://localhost:8081/**`
-     - `https://YOUR-VERCEL-APP.vercel.app/**`
-     - `https://*-YOUR-TEAM.vercel.app/**`
+     - `https://auto-alerts.vercel.app/**`
+     - `https://*-adi3-2352.vercel.app/**`
      - `autoalerts://**`
      - `exp://**`
 
-Google Login rămâne oprit în demo. După pașii de mai sus, butonul **Continuă cu Google** folosește Supabase.
+## Gmail SMTP
 
-### 3. Gmail SMTP
+Parola de aplicație Gmail este secret. Stă în Windows, cu prefixul proiectului, și în secretele Edge Functions din Supabase.
 
-1. Cont Google → 2-Step Verification → **App passwords**
-2. Copiază parola de 16 caractere
-3. Setează secretele pe **Supabase**, nu pe Vercel:
+1. Cont Google → Security → 2-Step Verification → **App passwords**
+2. Creează o parolă pentru Mail, copiază cele 16 caractere
+3. Salvează local:
+
+```powershell
+powershell -File scripts/set-windows-env.ps1 -Name SMTP_USER -Value "ADRESA_TA@gmail.com"
+powershell -File scripts/set-windows-env.ps1 -Name SMTP_PASS -Value "xxxx xxxx xxxx xxxx"
+```
+
+4. Aceleași valori se pun pe **Supabase Edge Function secrets**, nu pe Vercel și nu în `EXPO_PUBLIC_*`:
 
 ```powershell
 npx supabase secrets set `
@@ -112,7 +154,7 @@ npx supabase secrets set `
   ALERTS_ENABLED="true"
 ```
 
-4. Deploy functions:
+5. Deploy functions:
 
 ```powershell
 npx supabase functions deploy expiry-alerts --no-verify-jwt
@@ -121,14 +163,14 @@ npx supabase functions deploy delete-account
 npx supabase functions deploy admin-delete-user
 ```
 
-5. Programează alertele zilnic (Supabase → Edge Functions → expiry-alerts → schedule), cu header `x-alerts-cron-secret`.
+6. Programează alertele zilnic (Supabase → Edge Functions → expiry-alerts → schedule), cu header `x-alerts-cron-secret`.
 
-Pe Preview, setează `ALERTS_ENABLED=false` ca să nu plece mailuri de test.
+Pe Preview, setează `ALERTS_ENABLED=false`.
 
-### 4. GitHub, Vercel, preview pe PR
+## GitHub, Vercel, preview pe PR
 
-1. Creează repo-ul GitHub și urcă proiectul pe `main`
-2. Importă repo-ul în Vercel
+1. Repo: `https://github.com/MadaPetru/auto-alerts`
+2. Vercel: `adi3-2352/auto-alerts`
 3. Env Vercel (Preview + Production): `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`
 4. Un Pull Request creează Preview pe Vercel
 5. Merge pe `main` publică Production
@@ -139,7 +181,7 @@ Pe Preview, setează `ALERTS_ENABLED=false` ca să nu plece mailuri de test.
 
 Preview izolat de bază de date (branching) cere **Supabase Pro**. Pe Free, Preview-ul web tot apare, dar folosește același proiect Supabase.
 
-Nu folosi force push pe `main`.
+Nu urca pe `main` până când GitHub are aplicația Auto Alerts, nu starter-ul Expo. Un deploy din starter ar înlocui site-ul live.
 
 ## Stack
 

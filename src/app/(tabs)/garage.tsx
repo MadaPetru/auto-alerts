@@ -1,14 +1,26 @@
 import { useFocusEffect, useRouter } from 'expo-router';
+import type { Metadata } from 'expo-router/server';
 import { useCallback, useState } from 'react';
+import { pageMetadata } from '@/lib/seo';
+
 import { Text, View } from 'react-native';
 import { HeaderBar } from '@/components/HeaderBar';
-import { Badge, Button, Card, Chip, Field, Screen, Subtitle, Title } from '@/components/ui';
+import { Badge, Button, Card, Chip, Field, Heading, Screen, Subtitle, Title } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLocale } from '@/contexts/LocaleContext';
 import { api } from '@/lib/api';
 import { daysUntil, documentTone, formatDate } from '@/lib/dates';
 import { colors } from '@/lib/theme';
 import type { Vehicle, VehicleDocument, VehicleGroup } from '@/lib/types';
+
+export function generateMetadata(): Metadata {
+  return pageMetadata({
+    title: 'Garaj | Auto Alerts',
+    description: 'Garajul Auto Alerts pentru mașini, grupuri și date confirmate.',
+    path: '/garage',
+    index: false,
+  });
+}
 
 export default function GarageScreen() {
   const { t, locale } = useLocale();
@@ -69,7 +81,7 @@ export default function GarageScreen() {
         const docs = documents.filter((item) => item.vehicleId === vehicle.id);
         return (
           <Card key={vehicle.id}>
-            <Title>{vehicle.nickname || vehicle.plate}</Title>
+            <Heading>{vehicle.nickname || vehicle.plate}</Heading>
             <Subtitle>{vehicle.plate}</Subtitle>
             {(['rca', 'rovinieta'] as const).map((kind) => {
               const doc = docs.find((item) => item.kind === kind);
@@ -107,7 +119,7 @@ export default function GarageScreen() {
       })}
 
       <Card>
-        <Title>{t('garage.newGroup')}</Title>
+        <Heading>{t('garage.newGroup')}</Heading>
         <Field label={t('garage.groupName')} value={groupName} onChangeText={setGroupName} />
         <Field label={t('garage.tag')} value={groupTag} onChangeText={setGroupTag} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
