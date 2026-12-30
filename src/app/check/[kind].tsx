@@ -10,6 +10,7 @@ import { Text } from 'react-native';
 import { HeaderBar } from '@/components/HeaderBar';
 import { Button, Card, Field, Heading, Screen, Subtitle, Title } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
+import { useFeedback } from '@/contexts/FeedbackContext';
 import { useLocale } from '@/contexts/LocaleContext';
 import { api } from '@/lib/api';
 import { OFFICIAL } from '@/lib/config';
@@ -38,6 +39,7 @@ export default function CheckScreen() {
   const kind: DocumentKind = rawKind === 'rovinieta' ? 'rovinieta' : 'rca';
   const { t } = useLocale();
   const { profile } = useAuth();
+  const { notify, run } = useFeedback();
   const router = useRouter();
   const [plate, setPlate] = useState('');
   const [vin, setVin] = useState('');
@@ -50,6 +52,7 @@ export default function CheckScreen() {
   const [fileName, setFileName] = useState('');
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
+  const [busy, setBusy] = useState<'copy' | 'open' | 'save' | null>(null);
 
   const officialUrl = OFFICIAL[kind];
   const copyText = useMemo(() => {
@@ -71,18 +74,42 @@ export default function CheckScreen() {
     const message = validate();
     if (message) {
       setError(message);
+      notify(message, 'error');
       return;
     }
     setError('');
     setStep('handoff');
   }
 
+  async function copyDetails() {
+    setBusy('copy');
+    await run(
+      t('common.pleaseWait'),
+      async () => {
+        await Clipboard.setStringAsync(copyText);
+        setCopied(true);
+        notify(t('feedback.copied'));
+      },
+      t('common.error'),
+    );
+    setBusy(null);
+  }
+
   async function copyAndOpen() {
-    await Clipboard.setStringAsync(copyText);
-    setCopied(true);
-    await api.recordHandoff(kind);
-    await Linking.openURL(officialUrl);
-    setStep('confirm');
+    setBusy('open');
+    await run(
+      t('common.pleaseWait'),
+      async () => {
+        await Clipboard.setStringAsync(copyText);
+        setCopied(true);
+        await api.recordHandoff(kind);
+        await Linking.openURL(officialUrl);
+        setStep('confirm');
+        notify(t('feedback.copied'));
+      },
+      t('common.error'),
+    );
+    setBusy(null);
   }
 
   async function pickFile() {
@@ -102,22 +129,27 @@ export default function CheckScreen() {
       setError(t('check.expiresOn'));
       return;
     }
-    try {
-      await api.confirmDocument({
-        kind,
-        plate: normalizePlate(plate),
-        vin: normalizeVin(vin),
-        registrationSerial: normalizeSerial(serial),
-        expiresOn,
-        insurer,
-        policySeries,
-        fileName: fileName || undefined,
-      });
-      setSaved(true);
-      setError('');
-    } catch {
-      setError(t('common.error'));
-    }
+    setBusy('save');
+    await run(
+      t('common.saving'),
+      async () => {
+        await api.confirmDocument({
+          kind,
+          plate: normalizePlate(plate),
+          vin: normalizeVin(vin),
+          registrationSerial: normalizeSerial(serial),
+          expiresOn,
+          insurer,
+          policySeries,
+          fileName: fileName || undefined,
+        });
+        setSaved(true);
+        setError('');
+        notify(t('check.saved'));
+      },
+      t('common.error'),
+    );
+    setBusy(null);
   }
 
   return (
@@ -152,7 +184,7 @@ export default function CheckScreen() {
             />
           ) : null}
           {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
-          <Button label={t('check.start')} onPress={() => void start()} />
+          <Button label={t('check.start')} disabled={busy !== null} onPress={() => void start()} />
         </Card>
       ) : null}
 
@@ -164,8 +196,8 @@ export default function CheckScreen() {
           <Text>{t('check.stepOpen')}</Text>
           <Text>{t('check.stepCaptcha')}</Text>
           <Text>{t('check.stepReturn')}</Text>
-          <Button label={copied ? t('common.copied') : t('common.copy')} tone="ghost" onPress={() => void Clipboard.setStringAsync(copyText).then(() => setCopied(true))} />
-          <Button label={t('common.openOfficial')} onPress={() => void copyAndOpen()} />
+          <Button label={copied ? t('common.copied') : t('common.copy')} tone="ghost" loading={busy === 'copy'} disabled={busy !== null} onPress={() => void copyDetails()} />
+          <Button label={t('common.openOfficial')} loading={busy === 'open'} disabled={busy !== null} onPress={() => void copyAndOpen()} />
           <Button label={t('check.alreadyChecked')} tone="ghost" onPress={() => setStep('confirm')} />
         </Card>
       ) : null}
@@ -182,7 +214,7 @@ export default function CheckScreen() {
               <Button label={fileName ? `${t('check.uploaded')}: ${fileName}` : t('check.upload')} tone="ghost" onPress={() => void pickFile()} />
               {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
               {saved ? <Text style={{ color: colors.success }}>{t('check.saved')}</Text> : null}
-              <Button label={t('check.saveToGarage')} onPress={() => void save()} />
+              <Button label={t('check.saveToGarage')} loading={busy === 'save'} disabled={busy !== null} onPress={() => void save()} />
             </>
           ) : (
             <>

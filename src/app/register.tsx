@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { HeaderBar } from '@/components/HeaderBar';
 import { Button, Card, Field, Screen, Title } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
+import { useFeedback } from '@/contexts/FeedbackContext';
 import { useLocale } from '@/contexts/LocaleContext';
 import { rememberMarketingChoice } from '@/lib/marketing-consent';
 import { pageMetadata } from '@/lib/seo';
@@ -21,6 +22,7 @@ export function generateMetadata(): Metadata {
 export default function RegisterScreen() {
   const { t, locale } = useLocale();
   const { signUp, signInGoogle } = useAuth();
+  const { notify, run } = useFeedback();
   const router = useRouter();
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
@@ -28,14 +30,57 @@ export default function RegisterScreen() {
   const [accepted, setAccepted] = useState(false);
   const [marketing, setMarketing] = useState(false);
   const [error, setError] = useState('');
+  const [busy, setBusy] = useState<'email' | 'google' | null>(null);
 
   function requireLegal() {
     if (!accepted) {
       setError(t('auth.needLegal'));
+      notify(t('auth.needLegal'), 'error');
       return false;
     }
     setError('');
     return true;
+  }
+
+  async function registerEmail() {
+    if (!requireLegal()) return;
+    setBusy('email');
+    const ok = await run(
+      t('common.signingUp'),
+      async () => {
+        await signUp(email, password, displayName, locale, marketing);
+        return true;
+      },
+    );
+    setBusy(null);
+    if (ok) {
+      notify(t('feedback.signedUp'));
+      router.replace('/');
+      return;
+    }
+    setError(t('common.error'));
+    notify(t('common.error'), 'error');
+  }
+
+  async function registerGoogle() {
+    if (!requireLegal()) return;
+    setBusy('google');
+    const ok = await run(
+      t('common.signingUp'),
+      async () => {
+        await rememberMarketingChoice(marketing);
+        await signInGoogle();
+        return true;
+      },
+    );
+    setBusy(null);
+    if (ok) {
+      notify(t('feedback.signedUp'));
+      router.replace('/');
+      return;
+    }
+    setError(t('common.error'));
+    notify(t('common.error'), 'error');
   }
 
   return (
@@ -75,24 +120,16 @@ export default function RegisterScreen() {
         {error ? <Text style={styles.error}>{error}</Text> : null}
         <Button
           label={t('common.register')}
-          disabled={!accepted}
-          onPress={() => {
-            if (!requireLegal()) return;
-            void signUp(email, password, displayName, locale, marketing)
-              .then(() => router.replace('/'))
-              .catch(() => setError(t('common.error')));
-          }}
+          disabled={!accepted || busy !== null}
+          loading={busy === 'email'}
+          onPress={() => void registerEmail()}
         />
         <Button
           label={t('auth.google')}
           tone="ghost"
-          disabled={!accepted}
-          onPress={() => {
-            if (!requireLegal()) return;
-            void rememberMarketingChoice(marketing).then(() => signInGoogle())
-              .then(() => router.replace('/'))
-              .catch(() => setError(t('common.error')));
-          }}
+          disabled={!accepted || busy !== null}
+          loading={busy === 'google'}
+          onPress={() => void registerGoogle()}
         />
       </Card>
       <Link href="/login" style={styles.link}>

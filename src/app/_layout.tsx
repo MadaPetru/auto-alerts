@@ -4,7 +4,9 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { CookieBanner } from '@/components/CookieBanner';
+import { FeedbackHost } from '@/components/FeedbackHost';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { FeedbackProvider } from '@/contexts/FeedbackContext';
 import { LocaleProvider, useLocale } from '@/contexts/LocaleContext';
 import { colors } from '@/lib/theme';
 
@@ -31,6 +33,7 @@ function RootStack() {
         }}
       />
       <CookieBanner />
+      <FeedbackHost />
     </>
   );
 }
@@ -39,7 +42,9 @@ export default function RootLayout() {
   return (
     <LocaleProvider>
       <AuthProvider>
-        <RootStack />
+        <FeedbackProvider>
+          <RootStack />
+        </FeedbackProvider>
       </AuthProvider>
     </LocaleProvider>
   );

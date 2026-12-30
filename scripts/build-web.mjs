@@ -10,3 +10,4 @@ run('npx', ['expo', 'export', '--platform', 'web', ...(clear ? ['--clear'] : [])
 run('node', ['scripts/write-static-home.mjs']);
 run('node', ['scripts/write-static-pages.mjs']);
 run('node', ['scripts/write-light-pages.mjs']);
+run('node', ['scripts/write-llms-markdown.mjs']);

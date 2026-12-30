@@ -5,8 +5,10 @@ import { pageMetadata } from '@/lib/seo';
 
 import { Text, View } from 'react-native';
 import { HeaderBar } from '@/components/HeaderBar';
+import { LoadingBlock } from '@/components/LoadingBlock';
 import { Badge, Button, Card, Chip, Field, Heading, Screen, Subtitle, Title } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
+import { useFeedback } from '@/contexts/FeedbackContext';
 import { useLocale } from '@/contexts/LocaleContext';
 import { api } from '@/lib/api';
 import { daysUntil, documentTone, formatDate } from '@/lib/dates';
@@ -24,6 +26,7 @@ export function generateMetadata(): Metadata {
 export default function GarageScreen() {
   const { t, locale } = useLocale();
   const { profile } = useAuth();
+  const { notify, run } = useFeedback();
   const router = useRouter();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [groups, setGroups] = useState<VehicleGroup[]>([]);
@@ -32,14 +35,26 @@ export default function GarageScreen() {
   const [groupName, setGroupName] = useState('');
   const [groupTag, setGroupTag] = useState('');
   const [groupKind, setGroupKind] = useState<VehicleGroup['kind']>('tagged');
+  const [booting, setBooting] = useState(true);
+  const [busy, setBusy] = useState<'group' | 'assign' | null>(null);
 
-  const load = useCallback(async () => {
-    if (!profile) return;
-    const garage = await api.listGarage();
-    setVehicles(garage.vehicles);
-    setGroups(garage.groups);
-    setDocuments(garage.documents);
-  }, [profile]);
+  const load = useCallback(async (silent = false) => {
+    if (!profile) {
+      setBooting(false);
+      return;
+    }
+    if (!silent) setBooting(true);
+    try {
+      const garage = await api.listGarage();
+      setVehicles(garage.vehicles);
+      setGroups(garage.groups);
+      setDocuments(garage.documents);
+    } catch {
+      notify(t('common.error'), 'error');
+    } finally {
+      setBooting(false);
+    }
+  }, [notify, profile, t]);
 
   useFocusEffect(
     useCallback(() => {
@@ -74,9 +89,10 @@ export default function GarageScreen() {
         <Chip label={t('garage.fleets')} active={filter === 'fleet'} onPress={() => setFilter('fleet')} />
       </View>
 
-      {visible.length === 0 ? <Subtitle>{t('garage.empty')}</Subtitle> : null}
+      {booting ? <LoadingBlock label={t('common.loading')} /> : null}
+      {!booting && visible.length === 0 ? <Subtitle>{t('garage.empty')}</Subtitle> : null}
 
-      {visible.map((vehicle) => {
+      {!booting ? visible.map((vehicle) => {
         const docs = documents.filter((item) => item.vehicleId === vehicle.id);
         return (
           <Card key={vehicle.id}>
@@ -108,14 +124,25 @@ export default function GarageScreen() {
                     key={group.id}
                     label={group.name}
                     active={group.vehicleIds.includes(vehicle.id)}
-                    onPress={() => void api.assignVehicle(group.id, vehicle.id).then(load)}
+                    onPress={() => {
+                      setBusy('assign');
+                      void run(
+                        t('common.saving'),
+                        async () => {
+                          await api.assignVehicle(group.id, vehicle.id);
+                          notify(t('feedback.groupAssigned'));
+                          await load(true);
+                        },
+                        t('common.error'),
+                      ).finally(() => setBusy(null));
+                    }}
                   />
                 ))}
               </View>
             ) : null}
           </Card>
         );
-      })}
+      }) : null}
 
       <Card>
         <Heading>{t('garage.newGroup')}</Heading>
@@ -127,13 +154,22 @@ export default function GarageScreen() {
         </View>
         <Button
           label={t('common.save')}
+          loading={busy === 'group'}
+          disabled={busy !== null}
           onPress={() => {
             if (!groupName.trim()) return;
-            void api.createGroup(groupKind, groupName.trim(), groupTag.trim()).then(() => {
-              setGroupName('');
-              setGroupTag('');
-              return load();
-            });
+            setBusy('group');
+            void run(
+              t('common.saving'),
+              async () => {
+                await api.createGroup(groupKind, groupName.trim(), groupTag.trim());
+                setGroupName('');
+                setGroupTag('');
+                notify(t('feedback.groupCreated'));
+                await load(true);
+              },
+              t('common.error'),
+            ).finally(() => setBusy(null));
           }}
         />
       </Card>

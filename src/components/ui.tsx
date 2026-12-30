@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -45,35 +46,43 @@ export function Button({
   onPress,
   tone = 'brand',
   disabled,
+  loading,
 }: {
   label: string;
   onPress: () => void;
   tone?: 'brand' | 'ghost' | 'danger' | 'accent';
   disabled?: boolean;
+  loading?: boolean;
 }) {
+  const blocked = Boolean(disabled || loading);
   return (
     <Pressable
       onPress={onPress}
-      disabled={disabled}
+      disabled={blocked}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled: blocked, busy: Boolean(loading) }}
       style={({ pressed }) => [
         styles.button,
         tone === 'ghost' && styles.buttonGhost,
         tone === 'danger' && styles.buttonDanger,
         tone === 'accent' && styles.buttonAccent,
-        disabled && styles.buttonDisabled,
+        blocked && styles.buttonDisabled,
         pressed && styles.buttonPressed,
       ]}
     >
-      <Text
-        style={[
-          styles.buttonLabel,
-          tone === 'ghost' && styles.buttonGhostLabel,
-        ]}
-      >
-        {label}
-      </Text>
+      {loading ? (
+        <ActivityIndicator color={tone === 'ghost' ? colors.brand : colors.white} />
+      ) : (
+        <Text
+          style={[
+            styles.buttonLabel,
+            tone === 'ghost' && styles.buttonGhostLabel,
+          ]}
+        >
+          {label}
+        </Text>
+      )}
     </Pressable>
   );
 }

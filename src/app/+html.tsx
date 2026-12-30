@@ -88,7 +88,7 @@ export default function Root({ children }: PropsWithChildren) {
         <link rel="preload" href="/header-icon.png" as="image" />
         <link rel="manifest" href="/site.webmanifest" />
         <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
-        <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM information" />
+        <link rel="describedby" href="/llms.txt" />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         <ScrollViewStyleReset />
         <style dangerouslySetInnerHTML={{ __html: baseCss }} />

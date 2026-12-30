@@ -26,6 +26,34 @@ export type TranslationDict = {
     required: string;
     optional: string;
     error: string;
+    close: string;
+    pleaseWait: string;
+    sending: string;
+    saving: string;
+    deleting: string;
+    signingIn: string;
+    signingUp: string;
+    signingOut: string;
+    exporting: string;
+  };
+  feedback: {
+    signedIn: string;
+    signedUp: string;
+    signedOut: string;
+    accountDeleted: string;
+    saved: string;
+    groupCreated: string;
+    groupAssigned: string;
+    copied: string;
+    draftSaved: string;
+    userDeleted: string;
+    marketingOn: string;
+    marketingOff: string;
+    confirmSendTitle: string;
+    confirmSend: string;
+    confirmSendAction: string;
+    confirmDeleteUserTitle: string;
+    confirmDeleteUser: string;
   };
   language: {
     label: string;

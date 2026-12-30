@@ -80,6 +80,16 @@ input[type="text"], input[type="email"], input[type="password"] { border: 1px so
 .cookie a { color: #0C4A5C; font-weight: 700; }
 .cookie button { margin-left: auto; background: #0C4A5C; color: #fff; border: 0; border-radius: 14px; padding: 10px 12px; font-weight: 700; }
 .error { color: #B42318; font-weight: 600; }
+.busy { display: none; position: fixed; inset: 0; background: rgba(11,31,42,.48); align-items: center; justify-content: center; z-index: 40; }
+.busy.show { display: flex; }
+.busy-card { background: #fff; border-radius: 22px; padding: 24px 28px; display: flex; flex-direction: column; align-items: center; gap: 12px; min-width: 180px; box-shadow: 0 8px 18px rgba(11,31,42,.08); }
+.spin { width: 28px; height: 28px; border: 3px solid #D7E1E7; border-top-color: #0C4A5C; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.toast { display: none; position: fixed; left: 16px; right: 16px; bottom: 88px; max-width: 520px; margin: 0 auto; border-radius: 14px; padding: 14px 16px; color: #fff; font-weight: 700; z-index: 50; box-shadow: 0 8px 18px rgba(11,31,42,.08); }
+.toast.show { display: block; }
+.toast.ok { background: #0E7A4B; }
+.toast.err { background: #C0352B; }
+button.btn[disabled] { opacity: .55; cursor: wait; }
 `;
 
 function seoHead(file) {
@@ -288,6 +298,13 @@ ${seoHead(file)}
       <button type="button" id="cookie-accept">Am înțeles</button>
     </div>
   </div>
+  <div class="busy" id="aa-busy" hidden>
+    <div class="busy-card" role="status" aria-live="polite">
+      <div class="spin" aria-hidden="true"></div>
+      <p id="aa-busy-text">Așteaptă puțin…</p>
+    </div>
+  </div>
+  <div class="toast" id="aa-toast" role="status" aria-live="polite"></div>
   <script type="application/json" id="aa-boot-config">${bootConfig(file)}</script>
   <script>${boot}</script>
 </body>

@@ -4,8 +4,10 @@ import { useEffect, useState } from 'react';
 import { pageMetadata } from '@/lib/seo';
 
 import { HeaderBar } from '@/components/HeaderBar';
+import { LoadingBlock } from '@/components/LoadingBlock';
 import { Button, Card, Field, Heading, Screen, Subtitle, Title } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
+import { useFeedback } from '@/contexts/FeedbackContext';
 import { useLocale } from '@/contexts/LocaleContext';
 import { api } from '@/lib/api';
 import { parseIsoDate } from '@/lib/dates';
@@ -24,48 +26,72 @@ export default function VehicleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useLocale();
   const { profile, ready } = useAuth();
+  const { notify, run } = useFeedback();
   const router = useRouter();
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
   const [docs, setDocs] = useState<VehicleDocument[]>([]);
   const [history, setHistory] = useState<string[]>([]);
   const [rcaDate, setRcaDate] = useState('');
   const [vigDate, setVigDate] = useState('');
+  const [saving, setSaving] = useState<'rca' | 'rovinieta' | null>(null);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     if (!profile) return;
-    void api.listGarage().then((garage) => {
-      const current = garage.vehicles.find((item) => item.id === id) ?? null;
-      setVehicle(current);
-      const nextDocs = garage.documents.filter((item) => item.vehicleId === id);
-      setDocs(nextDocs);
-      setRcaDate(nextDocs.find((item) => item.kind === 'rca')?.expiresOn ?? '');
-      setVigDate(nextDocs.find((item) => item.kind === 'rovinieta')?.expiresOn ?? '');
-      setHistory(
-        garage.history.filter((item) => item.vehicleId === id).map((item) => `${item.createdAt.slice(0, 10)} · ${item.message}`),
-      );
-    });
-  }, [id, profile]);
+    void api
+      .listGarage()
+      .then((garage) => {
+        const current = garage.vehicles.find((item) => item.id === id) ?? null;
+        setVehicle(current);
+        const nextDocs = garage.documents.filter((item) => item.vehicleId === id);
+        setDocs(nextDocs);
+        setRcaDate(nextDocs.find((item) => item.kind === 'rca')?.expiresOn ?? '');
+        setVigDate(nextDocs.find((item) => item.kind === 'rovinieta')?.expiresOn ?? '');
+        setHistory(
+          garage.history.filter((item) => item.vehicleId === id).map((item) => `${item.createdAt.slice(0, 10)} · ${item.message}`),
+        );
+      })
+      .catch(() => {
+        setLoadError(true);
+        notify(t('common.error'), 'error');
+      });
+  }, [id, notify, profile, t]);
 
   async function save(kind: 'rca' | 'rovinieta', expiresOn: string) {
-    if (!vehicle || !parseIsoDate(expiresOn)) return;
-    await api.confirmDocument({
-      kind,
-      plate: vehicle.plate,
-      vin: vehicle.vin,
-      registrationSerial: vehicle.registrationSerial,
-      expiresOn,
-      insurer: docs.find((item) => item.kind === kind)?.insurer ?? '',
-      policySeries: docs.find((item) => item.kind === kind)?.policySeries ?? '',
-      nickname: vehicle.nickname,
-    });
-    router.back();
+    if (!vehicle || !parseIsoDate(expiresOn)) {
+      notify(t('check.expiresOn'), 'error');
+      return;
+    }
+    setSaving(kind);
+    const ok = await run(
+      t('common.saving'),
+      async () => {
+        await api.confirmDocument({
+          kind,
+          plate: vehicle.plate,
+          vin: vehicle.vin,
+          registrationSerial: vehicle.registrationSerial,
+          expiresOn,
+          insurer: docs.find((item) => item.kind === kind)?.insurer ?? '',
+          policySeries: docs.find((item) => item.kind === kind)?.policySeries ?? '',
+          nickname: vehicle.nickname,
+        });
+        return true;
+      },
+      t('common.error'),
+    );
+    setSaving(null);
+    if (ok) {
+      notify(t('feedback.saved'));
+      router.back();
+    }
   }
 
-  if (!ready || (profile && !vehicle)) {
+  if (!ready || (profile && !vehicle && !loadError)) {
     return (
       <Screen>
         <HeaderBar />
-        <Subtitle>{t('common.loading')}</Subtitle>
+        <LoadingBlock label={t('common.loading')} />
       </Screen>
     );
   }
@@ -85,7 +111,7 @@ export default function VehicleScreen() {
     return (
       <Screen>
         <HeaderBar />
-        <Subtitle>{t('common.loading')}</Subtitle>
+        {loadError ? <Subtitle>{t('common.error')}</Subtitle> : <LoadingBlock label={t('common.loading')} />}
       </Screen>
     );
   }
@@ -98,11 +124,11 @@ export default function VehicleScreen() {
       <Subtitle>{vehicle.plate}</Subtitle>
       <Card>
         <Field label={`${t('status.rca')} · ${t('check.expiresOn')}`} value={rcaDate} onChangeText={setRcaDate} />
-        <Button label={t('common.save')} onPress={() => void save('rca', rcaDate)} />
+        <Button label={t('common.save')} loading={saving === 'rca'} disabled={saving !== null} onPress={() => void save('rca', rcaDate)} />
       </Card>
       <Card>
         <Field label={`${t('status.rovinieta')} · ${t('check.expiresOn')}`} value={vigDate} onChangeText={setVigDate} />
-        <Button label={t('common.save')} onPress={() => void save('rovinieta', vigDate)} />
+        <Button label={t('common.save')} loading={saving === 'rovinieta'} disabled={saving !== null} onPress={() => void save('rovinieta', vigDate)} />
       </Card>
       <Card>
         <Heading>{t('garage.history')}</Heading>

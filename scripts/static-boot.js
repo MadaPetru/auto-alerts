@@ -74,9 +74,32 @@
 
   function showError(message) {
     var node = document.getElementById('form-error');
-    if (!node) return;
-    node.hidden = !message;
-    node.textContent = message || '';
+    if (node) {
+      node.hidden = !message;
+      node.textContent = message || '';
+    }
+    if (message) toast(message, 'err');
+  }
+
+  function setBusy(on, message) {
+    var overlay = document.getElementById('aa-busy');
+    var label = document.getElementById('aa-busy-text');
+    if (!overlay) return;
+    if (label && message) label.textContent = message;
+    overlay.hidden = !on;
+    overlay.classList.toggle('show', !!on);
+  }
+
+  function toast(message, tone) {
+    var node = document.getElementById('aa-toast');
+    if (!node || !message) return;
+    node.textContent = message;
+    node.className = 'toast show ' + (tone === 'err' ? 'err' : 'ok');
+    clearTimeout(toast.timer);
+    toast.timer = setTimeout(function () {
+      node.className = 'toast';
+      node.textContent = '';
+    }, 4200);
   }
 
   function normalize(raw) {
@@ -137,9 +160,17 @@
       document.getElementById('aa-copy').addEventListener('click', function () {
         if (navigator.clipboard) navigator.clipboard.writeText(copyText);
         this.textContent = 'Datele sunt în clipboard';
+        toast('Datele sunt în clipboard.');
       });
       document.getElementById('aa-open').addEventListener('click', function () {
         if (navigator.clipboard) navigator.clipboard.writeText(copyText);
+        setBusy(true, 'Se deschide site-ul oficial…');
+        var done = function () {
+          setBusy(false);
+          toast('Datele sunt în clipboard.');
+          document.getElementById('aa-confirm').hidden = false;
+          window.open(official, '_blank', 'noopener');
+        };
         if (config.supabaseUrl && config.supabaseAnon) {
           fetch(config.supabaseUrl + '/rest/v1/handoff_events', {
             method: 'POST',
@@ -150,10 +181,10 @@
               Prefer: 'return=minimal',
             },
             body: JSON.stringify({ kind: vignette ? 'rovinieta' : 'rca' }),
-          }).catch(function () {});
+          }).then(done).catch(done);
+        } else {
+          done();
         }
-        window.open(official, '_blank', 'noopener');
-        document.getElementById('aa-confirm').hidden = false;
       });
       document.getElementById('aa-done').addEventListener('click', function () {
         document.getElementById('aa-confirm').hidden = false;
@@ -180,6 +211,9 @@
     if (!form) return;
     form.addEventListener('submit', function (event) {
       event.preventDefault();
+      var submit = form.querySelector('button[type="submit"]');
+      if (submit) submit.disabled = true;
+      setBusy(true, 'Se autentifică…');
       fetch(config.supabaseUrl + '/auth/v1/token?grant_type=password', {
         method: 'POST',
         headers: authHeaders(),
@@ -192,10 +226,13 @@
           return res.json().then(function (body) {
             if (!res.ok) throw new Error('INVALID');
             saveSession(body);
+            toast('Te-ai autentificat.');
             location.href = '/garage';
           });
         })
         .catch(function () {
+          setBusy(false);
+          if (submit) submit.disabled = false;
           showError('Email sau parolă greșite.');
         });
     });
@@ -214,6 +251,9 @@
         showError('Acceptă termenii și politica de confidențialitate ca să creezi contul.');
         return;
       }
+      var submit = form.querySelector('button[type="submit"]');
+      if (submit) submit.disabled = true;
+      setBusy(true, 'Se creează contul…');
       fetch(config.supabaseUrl + '/auth/v1/signup', {
         method: 'POST',
         headers: authHeaders(),
@@ -232,10 +272,13 @@
             if (!res.ok) throw new Error('SIGNUP');
             if (body.access_token) saveSession(body);
             write('autoalerts.marketing', marketing ? '1' : '0');
+            toast('Contul a fost creat.');
             location.href = '/garage';
           });
         })
         .catch(function () {
+          setBusy(false);
+          if (submit) submit.disabled = false;
           showError('A apărut o eroare. Încearcă din nou.');
         });
     });

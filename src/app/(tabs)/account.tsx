@@ -1,13 +1,14 @@
 import { Link, useRouter } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 import { useState } from 'react';
-import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { pageMetadata } from '@/lib/seo';
 
 import { HeaderBar } from '@/components/HeaderBar';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { Button, Card, Heading, Screen, Subtitle, Title } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
+import { useFeedback } from '@/contexts/FeedbackContext';
 import { useLocale } from '@/contexts/LocaleContext';
 import { exportAccountData } from '@/lib/account-export';
 import { colors, spacing } from '@/lib/theme';
@@ -24,8 +25,71 @@ export function generateMetadata(): Metadata {
 export default function AccountScreen() {
   const { t } = useLocale();
   const { profile, signOut, deleteAccount, setMarketingOptIn } = useAuth();
+  const { confirm, notify, run } = useFeedback();
   const router = useRouter();
-  const [exportStatus, setExportStatus] = useState('');
+  const [busy, setBusy] = useState<'export' | 'logout' | 'delete' | 'marketing' | null>(null);
+
+  async function toggleMarketing() {
+    if (!profile) return;
+    const next = !profile.marketingOptIn;
+    setBusy('marketing');
+    await run(
+      t('common.saving'),
+      async () => {
+        await setMarketingOptIn(next);
+        notify(next ? t('feedback.marketingOn') : t('feedback.marketingOff'));
+      },
+      t('common.error'),
+    );
+    setBusy(null);
+  }
+
+  async function exportData() {
+    setBusy('export');
+    await run(
+      t('common.exporting'),
+      async () => {
+        await exportAccountData();
+        notify(t('account.exported'));
+      },
+      t('common.error'),
+    );
+    setBusy(null);
+  }
+
+  async function leaveAccount() {
+    setBusy('logout');
+    await run(
+      t('common.signingOut'),
+      async () => {
+        await signOut();
+        notify(t('feedback.signedOut'));
+      },
+      t('common.error'),
+    );
+    setBusy(null);
+  }
+
+  async function removeAccount() {
+    const accepted = await confirm({
+      title: t('account.deleteAccount'),
+      message: t('account.deleteConfirm'),
+      confirmLabel: t('common.delete'),
+      cancelLabel: t('common.cancel'),
+      danger: true,
+    });
+    if (!accepted) return;
+    setBusy('delete');
+    await run(
+      t('common.deleting'),
+      async () => {
+        await deleteAccount();
+        notify(t('feedback.accountDeleted'));
+      },
+      t('common.error'),
+    );
+    setBusy(null);
+  }
 
   return (
     <Screen>
@@ -49,8 +113,9 @@ export default function AccountScreen() {
         <Card>
           <Pressable
             accessibilityRole="checkbox"
-            accessibilityState={{ checked: profile.marketingOptIn }}
-            onPress={() => void setMarketingOptIn(!profile.marketingOptIn)}
+            accessibilityState={{ checked: profile.marketingOptIn, busy: busy === 'marketing' }}
+            disabled={busy !== null}
+            onPress={() => void toggleMarketing()}
             style={styles.checkRow}
           >
             <View style={[styles.box, profile.marketingOptIn && styles.boxOn]} />
@@ -59,37 +124,27 @@ export default function AccountScreen() {
           <Button
             label={t('account.exportData')}
             tone="ghost"
-            onPress={() => {
-              void exportAccountData()
-                .then(() => setExportStatus(t('account.exported')))
-                .catch(() => setExportStatus(t('common.error')));
-            }}
+            loading={busy === 'export'}
+            disabled={busy !== null}
+            onPress={() => void exportData()}
           />
-          {exportStatus ? <Text style={styles.status}>{exportStatus}</Text> : null}
         </Card>
       ) : null}
       {profile ? (
         <>
-          <Button label={t('common.logout')} tone="ghost" onPress={() => void signOut()} />
+          <Button
+            label={t('common.logout')}
+            tone="ghost"
+            loading={busy === 'logout'}
+            disabled={busy !== null}
+            onPress={() => void leaveAccount()}
+          />
           <Button
             label={t('account.deleteAccount')}
             tone="danger"
-            onPress={() => {
-              if (Platform.OS === 'web') {
-                if (typeof window !== 'undefined' && window.confirm(t('account.deleteConfirm'))) {
-                  void deleteAccount();
-                }
-                return;
-              }
-              Alert.alert(t('account.deleteAccount'), t('account.deleteConfirm'), [
-                { text: t('common.cancel'), style: 'cancel' },
-                {
-                  text: t('common.delete'),
-                  style: 'destructive',
-                  onPress: () => void deleteAccount(),
-                },
-              ]);
-            }}
+            loading={busy === 'delete'}
+            disabled={busy !== null}
+            onPress={() => void removeAccount()}
           />
         </>
       ) : (
@@ -126,5 +181,4 @@ const styles = StyleSheet.create({
   },
   boxOn: { backgroundColor: colors.brand },
   checkLabel: { flex: 1, color: colors.ink, lineHeight: 21 },
-  status: { color: colors.inkMuted },
 });
