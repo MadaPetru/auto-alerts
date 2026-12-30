@@ -1,12 +1,9 @@
 User-agent: *
 Allow: /
-Disallow: /garage
-Disallow: /alerts
 Disallow: /account
 Disallow: /admin
-Disallow: /login
-Disallow: /register
 Disallow: /vehicle
+Disallow: /app
 
 User-agent: GPTBot
 Allow: /

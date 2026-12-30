@@ -23,7 +23,7 @@ export function generateMetadata(): Metadata {
 export default function VehicleScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t } = useLocale();
-  const { profile } = useAuth();
+  const { profile, ready } = useAuth();
   const router = useRouter();
   const [vehicle, setVehicle] = useState<Vehicle | null>(null);
   const [docs, setDocs] = useState<VehicleDocument[]>([]);
@@ -59,6 +59,26 @@ export default function VehicleScreen() {
       nickname: vehicle.nickname,
     });
     router.back();
+  }
+
+  if (!ready || (profile && !vehicle)) {
+    return (
+      <Screen>
+        <HeaderBar />
+        <Subtitle>{t('common.loading')}</Subtitle>
+      </Screen>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <Screen>
+        <HeaderBar />
+        <Title>{t('garage.title')}</Title>
+        <Subtitle>{t('home.noAccount')}</Subtitle>
+        <Button label={t('common.login')} onPress={() => router.push('/login')} />
+      </Screen>
+    );
   }
 
   if (!vehicle) {

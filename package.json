@@ -50,7 +50,7 @@
     "android": "node scripts/with-project-env.mjs npx expo start --android",
     "ios": "node scripts/with-project-env.mjs npx expo start --ios",
     "web": "node scripts/with-project-env.mjs npx expo start --web --port 8081",
-    "export:web": "node scripts/with-project-env.mjs npx expo export --platform web",
+    "export:web": "node scripts/with-project-env.mjs node scripts/build-web.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint"
   },

@@ -15,7 +15,6 @@ export function generateMetadata(): Metadata {
     title: 'Autentificare | Auto Alerts',
     description: 'Intră în contul Auto Alerts pentru garaj și alerte.',
     path: '/login',
-    index: false,
   });
 }
 

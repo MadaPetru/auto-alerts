@@ -15,7 +15,6 @@ export function generateMetadata(): Metadata {
     title: 'Creează cont | Auto Alerts',
     description: 'Creează un cont Auto Alerts pentru garaj și alerte de expirare.',
     path: '/register',
-    index: false,
   });
 }
 

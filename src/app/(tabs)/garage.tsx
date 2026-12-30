@@ -18,7 +18,6 @@ export function generateMetadata(): Metadata {
     title: 'Garaj | Auto Alerts',
     description: 'Garajul Auto Alerts pentru mașini, grupuri și date confirmate.',
     path: '/garage',
-    index: false,
   });
 }
 

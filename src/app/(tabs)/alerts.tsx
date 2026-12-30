@@ -16,7 +16,6 @@ export function generateMetadata(): Metadata {
     title: 'Alerte | Auto Alerts',
     description: 'Alerte de expirare RCA și rovinietă pe baza datelor confirmate.',
     path: '/alerts',
-    index: false,
   });
 }
 

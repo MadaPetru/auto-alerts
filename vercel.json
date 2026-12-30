@@ -1,12 +1,16 @@
 {
-  "buildCommand": "node scripts/with-project-env.mjs npx expo export --platform web --clear",
+  "buildCommand": "node scripts/with-project-env.mjs node scripts/build-web.mjs --clear",
   "outputDirectory": "dist",
   "framework": null,
   "cleanUrls": true,
   "rewrites": [
     {
       "source": "/vehicle/:id",
-      "destination": "/index.html"
+      "destination": "/vehicle"
+    },
+    {
+      "source": "/app/vehicle/:id",
+      "destination": "/app/vehicle/[id].html"
     }
   ],
   "headers": [
