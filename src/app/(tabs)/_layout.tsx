@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLocale } from '@/contexts/LocaleContext';
 import { colors } from '@/lib/theme';
@@ -13,7 +13,7 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: colors.brand,
-        tabBarInactiveTintColor: colors.inkFaint,
+        tabBarInactiveTintColor: colors.inkMuted,
         tabBarLabelStyle: { fontWeight: '700', fontSize: 11 },
         tabBarStyle: {
           backgroundColor: colors.white,
@@ -27,28 +27,28 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: t('nav.check'),
-          tabBarIcon: ({ color, size }) => <Ionicons name="search-outline" color={String(color)} size={size} />,
+          tabBarIcon: ({ color, size }) => <Icon name="search-outline" color={String(color)} size={size} />,
         }}
       />
       <Tabs.Screen
         name="garage"
         options={{
           title: t('nav.garage'),
-          tabBarIcon: ({ color, size }) => <Ionicons name="car-outline" color={String(color)} size={size} />,
+          tabBarIcon: ({ color, size }) => <Icon name="car-outline" color={String(color)} size={size} />,
         }}
       />
       <Tabs.Screen
         name="alerts"
         options={{
           title: t('nav.alerts'),
-          tabBarIcon: ({ color, size }) => <Ionicons name="notifications-outline" color={String(color)} size={size} />,
+          tabBarIcon: ({ color, size }) => <Icon name="notifications-outline" color={String(color)} size={size} />,
         }}
       />
       <Tabs.Screen
         name="account"
         options={{
           title: t('nav.account'),
-          tabBarIcon: ({ color, size }) => <Ionicons name="person-outline" color={String(color)} size={size} />,
+          tabBarIcon: ({ color, size }) => <Icon name="person-outline" color={String(color)} size={size} />,
         }}
       />
       <Tabs.Screen
@@ -56,7 +56,7 @@ export default function TabsLayout() {
         options={{
           title: t('nav.admin'),
           href: can('admin.panel') ? undefined : null,
-          tabBarIcon: ({ color, size }) => <Ionicons name="stats-chart-outline" color={String(color)} size={size} />,
+          tabBarIcon: ({ color, size }) => <Icon name="stats-chart-outline" color={String(color)} size={size} />,
         }}
       />
     </Tabs>

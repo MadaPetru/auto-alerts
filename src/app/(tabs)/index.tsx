@@ -1,8 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import type { Metadata } from 'expo-router/server';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { HeaderBar } from '@/components/HeaderBar';
+import { Icon } from '@/components/Icon';
 import { Button, Card, Heading, Screen, Subtitle } from '@/components/ui';
 import { useAuth } from '@/contexts/AuthContext';
 import { useLocale } from '@/contexts/LocaleContext';
@@ -35,12 +35,11 @@ export default function CheckHome() {
       <View style={styles.grid}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('home.checkRca')}
           onPress={() => router.push('/check/rca')}
           style={styles.action}
         >
           <View style={[styles.icon, { backgroundColor: colors.brandSoft }]}>
-            <Ionicons name="shield-checkmark-outline" size={24} color={colors.brand} />
+            <Icon name="shield-checkmark-outline" size={24} color={colors.brand} />
           </View>
           <Text style={styles.actionTitle}>{t('home.checkRca')}</Text>
           <Text style={styles.actionHint}>{t('home.checkRcaHint')}</Text>
@@ -48,12 +47,11 @@ export default function CheckHome() {
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={t('home.checkRovinieta')}
           onPress={() => router.push('/check/rovinieta')}
           style={styles.action}
         >
           <View style={[styles.icon, { backgroundColor: colors.accentSoft }]}>
-            <Ionicons name="car-sport-outline" size={24} color={colors.accent} />
+            <Icon name="car-sport-outline" size={24} color={colors.accent} />
           </View>
           <Text style={styles.actionTitle}>{t('home.checkRovinieta')}</Text>
           <Text style={styles.actionHint}>{t('home.checkRovinietaHint')}</Text>

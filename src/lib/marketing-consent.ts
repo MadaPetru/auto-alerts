@@ -1,5 +1,4 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { api } from '@/lib/api';
 import type { Profile } from '@/lib/types';
 
 const STORAGE_KEY = 'autoalerts.marketing';
@@ -15,6 +14,7 @@ export async function applyPendingMarketing(profile: Profile | null): Promise<Pr
   await AsyncStorage.removeItem(STORAGE_KEY);
   const wanted = pending === '1';
   if (profile.marketingOptIn === wanted) return profile;
+  const { api } = await import('@/lib/api');
   await api.updateMarketingOptIn(wanted);
   return { ...profile, marketingOptIn: wanted };
 }

@@ -19,7 +19,7 @@ export function LanguageSwitch() {
           key={code}
           onPress={() => void choose(code)}
           accessibilityRole="button"
-          accessibilityLabel={t(`language.${code}`)}
+          accessibilityLabel={`${code.toUpperCase()} ${t(`language.${code}`)}`}
           style={[styles.pill, locale === code && styles.pillActive]}
         >
           <Text style={[styles.pillText, locale === code && styles.pillTextActive]}>

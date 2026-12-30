@@ -112,6 +112,7 @@ def main():
     save(make_og().convert("RGB"), PUBLIC / "og.png")
     save(icon.resize((48, 48), Image.Resampling.LANCZOS), PUBLIC / "favicon.png")
     save(icon.resize((180, 180), Image.Resampling.LANCZOS), PUBLIC / "apple-touch-icon.png")
+    save(icon.resize((80, 80), Image.Resampling.LANCZOS), PUBLIC / "header-icon.png")
 
 
 if __name__ == "__main__":

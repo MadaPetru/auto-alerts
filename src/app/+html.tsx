@@ -84,6 +84,8 @@ export default function Root({ children }: PropsWithChildren) {
         <meta name="application-name" content="Auto Alerts" />
         <link rel="icon" href="/favicon.png" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="preconnect" href="https://tdqahcpicwjddzwyupkq.supabase.co" />
+        <link rel="preload" href="/header-icon.png" as="image" />
         <link rel="manifest" href="/site.webmanifest" />
         <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
         <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM information" />

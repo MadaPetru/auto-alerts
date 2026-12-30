@@ -7,6 +7,7 @@ import type { AppLocale } from '@/locales/types';
 export const i18n = new I18n({ ro, en });
 i18n.enableFallback = true;
 i18n.defaultLocale = 'ro';
+i18n.locale = 'ro';
 
 export function deviceLocale(): AppLocale {
   try {

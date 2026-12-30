@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { LanguageSwitch } from '@/components/LanguageSwitch';
 import { useLocale } from '@/contexts/LocaleContext';
 import { colors, radii, spacing } from '@/lib/theme';
@@ -9,7 +9,14 @@ export function HeaderBar() {
   return (
     <View style={styles.wrap}>
       <View style={styles.brandRow}>
-        <Image source={require('../../assets/images/icon.png')} style={styles.mark} accessibilityLabel="Auto Alerts" />
+        <Image
+          source={Platform.OS === 'web' ? { uri: '/header-icon.png' } : require('../../assets/images/icon.png')}
+          style={styles.mark}
+          accessibilityLabel="Auto Alerts"
+          contentFit="cover"
+          loading="eager"
+          priority="high"
+        />
         <View>
           <Text style={styles.brand}>{t('brand')}</Text>
           <Text style={styles.tag}>{t('tagline')}</Text>
